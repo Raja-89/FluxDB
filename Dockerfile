@@ -8,6 +8,7 @@ WORKDIR /app
 COPY --from=build /build/fluxdb /usr/local/bin/fluxdb
 COPY api.py gateway_config.py flux.py ./
 COPY web/ web/
+COPY demo/ demo/
 RUN mkdir /data && chown 10001:10001 /data
 ENV DATA_DIR=/data PYTHONDONTWRITEBYTECODE=1
 COPY scripts/storage.py /app/storage.py

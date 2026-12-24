@@ -65,6 +65,7 @@ inline void record(string &data, const string &k, const string &v, long long dea
 struct Store {
     Journal journal;
     string upstream = env("PRIMARY");
+    const bool demo = env("FLUX_PLAYGROUND") == "1";
     vector<Shard> shards = vector<Shard>(lengthNumber(env("SHARDS", "16"), 1, 1024));
     size_t budget =
         lengthNumber(env("MAX_BYTES", "67108864"), 512LL * static_cast<long long>(shards.size())) /
@@ -299,6 +300,12 @@ struct Store {
             save();
             return ok;
         }
+        // Only the isolated demo primary enables these two bounded operations.
+        if (demo && upstream.empty() && n == 2 && cmd == "DEMO_SHARD")
+            return integer(static_cast<long long>(hash<string>{}(a[1]) % shards.size()));
+        bool demoIncrement = demo && n == 2 && cmd == "DEMO_INCR";
+        if (demoIncrement)
+            cmd = "INCR";
         bool read = cmd == "GET" || cmd == "EXISTS" || cmd == "TTL";
         if (!(n == 2 && (read || cmd == "DEL" || cmd == "INCR")) &&
             !(cmd == "SET" && (n == 3 || (n == 5 && upper(a[3]) == "EX"))))
@@ -341,6 +348,9 @@ struct Store {
         }
         if (cmd == "INCR") {
             auto x = found ? number(it->second.value, INT64_MIN, INT64_MAX - 1) : 0;
+            // Keep ordinary INCR unchanged. Set expiry atomically on first creation.
+            if (demoIncrement && !found)
+                deadline = now + 120000;
             value = to_string(x + 1);
             reply = integer(x + 1);
         } else {

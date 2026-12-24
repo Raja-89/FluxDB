@@ -4,6 +4,12 @@ A C++20 key-value database for Linux. Follow a request from a nonblocking TCP so
 
 **0.8.0 · Private staging candidate.** Use synthetic data. The native protocol trusts its network. There is no automatic failover, consensus or public database listener in the default Compose setup.
 
+## Phase 9 browser playground
+
+On Linux with Python 3.10+, OpenSSL, Docker Engine and Compose 2.24.4+, run `bash scripts/playground.sh up` from this checkout. Verify the printed local certificate fingerprint and open [the HTTPS playground](https://127.0.0.1:8443). Use `bash scripts/playground.sh down` to stop it. The helper uses its own project, image, credentials and volume. No frontend build step is required.
+
+[Demo guide](docs/phase9/DEMO_GUIDE.md) · [Architecture](docs/phase9/FRONTEND_ARCHITECTURE.md) · [Checks](docs/phase9/FRONTEND_TEST_RESULTS.md) · [Limitations](docs/phase9/REMAINING_ISSUES.md)
+
 ## Try it on a trusted workstation
 
 Use 64-bit Linux with Docker Engine, Compose 2.24.4+ and Python 3.10+. Run from a fresh checkout. The first command creates local files and refuses to replace an existing secrets directory.

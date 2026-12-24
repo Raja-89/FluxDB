@@ -1,11 +1,13 @@
 services:
+  primary:
+    environment: {FLUX_PLAYGROUND: "1", SHARDS: "16"}
   api:
+    environment: {FLUX_PLAYGROUND: "1"}
     ports: !reset []
     networks: !override [storage, telemetry, adapter]
   demo:
     image: ${FLUX_IMAGE:-fluxdb:0.8.0}
     command: ["python", "/app/demo/app.py"]
-    volumes: ["./demo:/app/demo:ro"]
     environment: {DEMO_INTERNAL: "1", WRITE_TOKEN_FILE: /run/secrets/write}
     secrets: [write]
     networks: [adapter, frontend]

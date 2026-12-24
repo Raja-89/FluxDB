@@ -1,4 +1,5 @@
 import json
+import re
 import signal
 import threading
 import gateway_config as cfg
@@ -141,6 +142,10 @@ class Handler(BaseHTTPRequestHandler):
                 if path == "/metrics":
                     return self.reply(200, prometheus(stats), "text/plain; version=0.0.4")
                 return self.reply(200, stats)
+        if path == "/v1/play" and self.command == "POST" and os.getenv("FLUX_PLAYGROUND") == "1":
+            if cfg.DEV or role != "write":
+                return self.reply(403, {"error": "protected adapter only"})
+            return self.play()
         if not path.startswith("/v1/keys/") or len(path) <= 9:
             return self.reply(404, {"error": "unknown route"})
         key = unquote_to_bytes(path[9:])
@@ -165,6 +170,44 @@ class Handler(BaseHTTPRequestHandler):
         opts = ["EX", query["ex"][0]] if "ex" in query else []
         command("SET", key, body, *opts)
         self.reply(200, {"stored": True})
+
+    def play(self):
+        """Private adapter contract. Translate only validated verbs and scoped keys."""
+        size = int(self.headers.get("Content-Length", "-1"))
+        if (len(self.headers.get_all("Content-Length", [])) != 1 or
+                self.headers.get("Transfer-Encoding") is not None or not 1 <= size <= 2048):
+            raise ValueError()
+        req = json.loads(self.rfile.read(size))
+        if not isinstance(req, dict):
+            raise ValueError()
+        op, key = req.get("op"), req.get("key")
+        if op == "PING":
+            return self.reply(200, {"result": command("PING").decode()})
+        if not isinstance(key, str) or not re.fullmatch(r"play-[a-f0-9]{32}-[a-zA-Z0-9_.:-]{1,40}", key):
+            raise ValueError()
+        if op == "SET":
+            value, ttl = req.get("value"), req.get("ttl")
+            if (not isinstance(value, str) or len(value.encode()) > 128
+                    or type(ttl) is not int or not 1 <= ttl <= 120):
+                raise ValueError()
+            result = command("SET", key, value, "EX", ttl)
+        elif op == "INCR":
+            result = str(command("DEMO_INCR", key))
+        elif op in ("EXISTS", "GET", "TTL", "DEL"):
+            result = command(op, key)
+        else:
+            raise ValueError()
+        if isinstance(result, bytes):
+            result = result.decode()
+        response = {"result": result}
+        if op in ("SET", "INCR", "GET") and result is not None:
+            response["shard"] = command("DEMO_SHARD", key)
+        return self.reply(200, response)
+
+    def do_POST(self):
+        if urlsplit(self.path).path != "/v1/play" or os.getenv("FLUX_PLAYGROUND") != "1":
+            return self.send_error(501)
+        self.do_GET()
 
     def do_GET(self):
         try:

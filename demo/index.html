@@ -1,23 +1,94 @@
 <!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FluxDB · Key playground</title>
-<style>
-*{box-sizing:border-box}body{background:#101c23;color:#eef6f6;font:16px/1.55 system-ui;margin:0}main{max-width:760px;margin:7vh auto;padding:24px}small{letter-spacing:.14em;color:#7fe7bd;font-weight:700}h1{font-size:clamp(36px,6vw,58px);line-height:1.1;letter-spacing:-.04em}p,footer{color:#b3c9cf}section{border:1px solid #344d58;background:#192931;border-radius:18px;padding:24px;margin:30px 0}button,select{font:inherit;padding:10px 16px;border-radius:8px;background:#263e4a;color:white;border:1px solid #486876;cursor:pointer;margin:5px 4px 5px 0}button:first-of-type{background:#83e8bc;color:#12241f;font-weight:700}button:hover{border-color:white}pre{white-space:pre-wrap;background:#0c161b;color:#8ef4ca;padding:20px;border-radius:10px;min-height:100px;font:16px/1.65 monospace}footer{font-size:14px}
-</style>
-<main><small>FLUXDB &nbsp; / &nbsp; LIVE PLAYGROUND</small>
-<h1>Follow a key through its lifetime.</h1>
-<p>Store a sample, read it back, then delete it or let it expire after two minutes. Each request goes through the HTTP gateway to a C++ database.</p>
-<section><label>Sample &nbsp;<select id="slot"><option value="fruit">fruit → Mango</option><option value="planet">planet → Saturn</option><option value="city">city → Jaipur</option></select></label>
-<p><button data-op="PUT">SET</button><button data-op="GET">GET</button><button data-op="DELETE">DEL</button></p>
-<pre id="result" aria-live="polite">Choose SET to create your first key.</pre></section>
-<footer>Private session · 10 minutes · 40 requests including page loads<br>Only the three sample keys are available. Response time includes the network.</footer></main>
-<script>
-const out=document.querySelector('#result');
-for(const b of document.querySelectorAll('button')) b.onclick=async()=>{
- const slot=document.querySelector('select').value,start=performance.now();
- out.textContent='Waiting for the gateway…';
- try{const r=await fetch('/play',{method:'POST',headers:{'X-Flux-Demo':'1','Content-Type':'application/json'},body:JSON.stringify({slot,action:b.dataset.op})});
- const v=await r.json();out.textContent=b.textContent+' '+slot+'   ·   HTTP '+r.status+'   ·   '+Math.round(performance.now()-start)+' ms\n'+JSON.stringify(v)}
- catch{out.textContent='The demo is unavailable. Try again later.'}
-};
-</script></html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#0a0d0e" />
+    <title>FluxDB · In-memory key-value storage</title>
+    <link rel="icon" href="/assets/logo.svg" />
+    <link rel="stylesheet" href="/assets/site.css" />
+    <script defer src="/assets/site.js"></script>
+    <script defer src="/assets/labs.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip navigation</a>
+    <header>
+      <div class="wrap nav">
+        <a class="brand" href="#home"
+          ><img alt="" width="32" height="32" src="/assets/logo.svg" />FluxDB</a
+        >
+        <nav id="nav" aria-label="Main">
+          <a href="#home">Overview</a><a href="#play">Playground</a
+          ><a href="#architecture">Architecture</a
+          ><a href="#benchmarks">Benchmarks</a><a href="#docs">Docs</a>
+        </nav>
+        <a class="btn small" href="#play">Open playground <span>↗</span></a
+        ><button
+          class="menu"
+          aria-expanded="false"
+          aria-controls="nav"
+          aria-label="Toggle navigation"
+        >
+          ☰
+        </button>
+      </div>
+    </header>
+    <main id="main" tabindex="-1"></main>
+    <footer>
+      <div class="wrap">
+        <a class="brand" href="#home"
+          ><img src="/assets/logo.svg" width="24" alt="" />FluxDB</a
+        ><span>Built by Raja Rathour · C++20 / Linux</span
+        ><a href="#docs">Documentation ↗</a>
+      </div>
+    </footer>
+    <dialog id="editor">
+      <form>
+        <div class="between">
+          <h2>Store a key</h2>
+          <button type="button" data-close aria-label="Close dialog">×</button>
+        </div>
+        <label
+          >Key<input
+            name="key"
+            autocomplete="off"
+            required
+            maxlength="40"
+            placeholder="username"
+        /></label>
+        <label
+          >Value<input
+            name="value"
+            autocomplete="off"
+            maxlength="128"
+            placeholder="Raja"
+        /></label>
+        <label
+          >Lifetime in seconds<input
+            type="number"
+            name="ttl"
+            min="1"
+            max="120"
+            value="120"
+            required
+        /></label>
+        <p>
+          Up to 128 UTF-8 bytes. Saving replaces the current value and deadline.
+        </p>
+        <button class="btn primary">Save key</button>
+      </form>
+    </dialog>
+    <dialog id="confirm">
+      <h2>Reset your playground?</h2>
+      <p>
+        Your keys and command history will disappear. The quota and session
+        deadline stay the same.
+      </p>
+      <div class="actions">
+        <button data-close>Cancel</button
+        ><button id="resetYes" class="primary">Reset session</button>
+      </div>
+    </dialog>
+    <div id="notice" role="status"></div>
+  </body>
+</html>
