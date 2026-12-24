@@ -4,3 +4,16 @@ __pycache__/
 *.pyc
 .env
 perf.data*
+.env.*
+!.env.example
+secrets/
+*.pem
+*.key
+flux.wal
+flux.snap
+flux.meta
+*.tmp
+*.gcda
+*.gcno
+artifacts/
+qa/raw_results/

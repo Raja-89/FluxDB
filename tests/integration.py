@@ -110,7 +110,7 @@ def test(base):
     db("SET","new","reconnected")
     eventually(lambda: peer("GET","new") == b"reconnected")
     api = subprocess.Popen([sys.executable, str(ROOT / "api.py")], env=dict(os.environ,
-        DB_PORT=str(primary), DB_HOST="127.0.0.1", HTTP_BIND="127.0.0.1", HTTP_PORT=str(http)))
+        FLUX_DEV="1", DB_PORT=str(primary), DB_HOST="127.0.0.1", HTTP_BIND="127.0.0.1", HTTP_PORT=str(http)))
     children.append(api)
     def request(path, method="GET", body=None):
         req = urllib.request.Request(f"http://127.0.0.1:{http}"+path, data=body, method=method)

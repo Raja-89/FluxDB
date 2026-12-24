@@ -1,0 +1,8 @@
+# Local, trusted, single-user development only. The gateway still requires auth.
+services:
+  primary:
+    networks: [storage, edge]
+    ports: ["127.0.0.1:${FLUX_PORT:-6380}:6380"]
+  replica:
+    networks: [storage, edge]
+    ports: ["127.0.0.1:${REPLICA_PORT:-6381}:6380"]

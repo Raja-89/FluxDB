@@ -26,7 +26,7 @@ inline long long millis() {
                chrono::system_clock::now().time_since_epoch())
         .count();
 }
-inline string env(const char *name, string fallback = "") {
+inline string env(const char *name, const string &fallback = "") {
     auto p = getenv(name);
     return p ? p : fallback;
 }
@@ -37,15 +37,21 @@ inline long long number(string_view s, long long low = 0, long long high = INT64
         throw invalid_argument("invalid integer or out of range");
     return n;
 }
+// FluxDB targets 64-bit Linux. All decoded lengths pass through the signed
+// wire-format range check before conversion to native container sizes.
+static_assert(sizeof(size_t) >= sizeof(long long) && sizeof(off_t) >= sizeof(long long));
+inline size_t lengthNumber(string_view s, long long low = 0, long long high = INT64_MAX) {
+    return static_cast<size_t>(number(s, low, high));
+}
 inline string upper(string s) {
     for (auto &c : s)
-        c = toupper((unsigned char)c);
+        c = static_cast<char>(toupper(static_cast<unsigned char>(c)));
     return s;
 }
 inline string bulk(const string &s) { return "$" + to_string(s.size()) + "\r\n" + s + "\r\n"; }
 inline string integer(long long n) { return ":" + to_string(n) + "\r\n"; }
 inline const string ok = "+OK\r\n", nil = "$-1\r\n";
-inline constexpr size_t maxFrame = 1024 * 1024;
+inline constexpr size_t maxFrame = 1024u * 1024u;
 
 // Incomplete frames leave the input untouched. Inline mode is for terminals.
 inline bool parse(string_view data, Args &args, size_t &used) {
@@ -69,14 +75,14 @@ inline bool parse(string_view data, Args &args, size_t &used) {
     }
     if (end < 2 || data[end - 1] != '\r')
         throw invalid_argument("bad array");
-    int count = number(data.substr(1, end - 2), 1, 8);
+    auto count = number(data.substr(1, end - 2), 1, 8);
     for (int i = 0; i < count; i++) {
         end = data.find("\r\n", used);
         if (end == data.npos)
             return false;
         if (data[used] != '$' || end <= used + 1)
             throw invalid_argument("expected bulk string");
-        size_t len = number(data.substr(used + 1, end - used - 1), 0, maxFrame);
+        size_t len = lengthNumber(data.substr(used + 1, end - used - 1), 0, maxFrame);
         used = end + 2;
         if (data.size() < used + len + 2)
             return false;

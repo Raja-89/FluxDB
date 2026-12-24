@@ -1,0 +1,8 @@
+services:
+  primary: {restart: "no"}
+  replica: {restart: "no"}
+  api:
+    restart: "no"
+    ports: !reset []
+networks:
+  edge: {internal: true}

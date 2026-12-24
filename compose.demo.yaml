@@ -1,0 +1,45 @@
+services:
+  api:
+    ports: !reset []
+    networks: !override [storage, telemetry, adapter]
+  demo:
+    image: ${FLUX_IMAGE:-fluxdb:0.8.0}
+    command: ["python", "/app/demo/app.py"]
+    volumes: ["./demo:/app/demo:ro"]
+    environment: {DEMO_INTERNAL: "1", WRITE_TOKEN_FILE: /run/secrets/write}
+    secrets: [write]
+    networks: [adapter, frontend]
+    depends_on:
+      api: {condition: service_healthy}
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 96m
+    cpus: "0.5"
+    pids_limit: 32
+    restart: unless-stopped
+    logging: {driver: local, options: {max-size: "5m", max-file: "2"}}
+  proxy:
+    image: nginx@sha256:4c41e2d0a3a55b325ed572cd0200bdb72af1433c3daa2bca6ef8eea68ce504a2
+    entrypoint: ["nginx", "-g", "daemon off;"]
+    user: "10001:10001"
+    networks: [frontend, edge]
+    ports: ["127.0.0.1:${DEMO_HTTPS_PORT:-8443}:8443"]
+    volumes: ["./deploy/nginx.conf:/etc/nginx/nginx.conf:ro"]
+    secrets: [certificate, private_key]
+    depends_on: [demo]
+    tmpfs: ["/tmp:size=16m,uid=10001,gid=10001"]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 64m
+    cpus: "0.5"
+    pids_limit: 16
+    restart: unless-stopped
+    logging: {driver: local, options: {max-size: "5m", max-file: "2"}}
+secrets:
+  certificate: {file: "${DEMO_CERT:-./secrets/demo.crt}"}
+  private_key: {file: "${DEMO_KEY:-./secrets/demo.key}"}
+networks:
+  adapter: {internal: true}
+  frontend: {internal: true}

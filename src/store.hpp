@@ -14,7 +14,8 @@ struct Shard {
     };
     unordered_map<string, Entry> rows;
     size_t bytes = 0;
-    // The mutex never moves. List and map iterators into nodes survive container swaps.
+    // The mutex never moves. List and map iterators into nodes survive container
+    // swaps.
     void publish(Shard &staged) noexcept {
         rows.swap(staged.rows);
         lru.swap(staged.lru);
@@ -49,8 +50,10 @@ struct Shard {
         bytes += cost(key, value);
     }
     void expire(long long now) {
-        while (!timers.empty() && timers.begin()->first <= now)
+        while (!timers.empty() && timers.begin()->first <= now) {
             erase(timers.begin()->second);
+            ++metrics.expired;
+        }
     }
     long long deadline(const Entry &e) { return e.timer ? (*e.timer)->first : 0; }
 };
@@ -62,8 +65,10 @@ inline void record(string &data, const string &k, const string &v, long long dea
 struct Store {
     Journal journal;
     string upstream = env("PRIMARY");
-    vector<Shard> shards = vector<Shard>(number(env("SHARDS", "16"), 1, 1024));
-    size_t budget = number(env("MAX_BYTES", "67108864"), 512 * shards.size()) / shards.size();
+    vector<Shard> shards = vector<Shard>(lengthNumber(env("SHARDS", "16"), 1, 1024));
+    size_t budget =
+        lengthNumber(env("MAX_BYTES", "67108864"), 512LL * static_cast<long long>(shards.size())) /
+        shards.size();
     atomic<long long> ops{0}, hits{0}, misses{0}, evictions{0}, heartbeat{0}, offset{0}, lag{0};
     string epoch = newIdentity();
     mutex receiver;
@@ -96,13 +101,15 @@ struct Store {
                             }
                         });
     }
-    string image() {
+    string image(size_t maximum = SIZE_MAX) {
         string data;
         for (auto &s : shards) {
             s.expire(millis());
             for (auto it = s.lru.rbegin(); it != s.lru.rend(); ++it) {
                 auto &e = s.rows.at(*it);
                 record(data, *it, e.value, s.deadline(e));
+                if (data.size() > maximum)
+                    throw length_error("replication buffer");
             }
         }
         return data;
@@ -113,7 +120,9 @@ struct Store {
     }
     // V2 deltas carry the starting revision and one field per committed mutation.
     // Keep the original SYNC representation for inspection by existing clients.
-    static string envelope(const string &body, bool v2) {
+    string envelope(const string &body, bool v2) {
+        if (limits.replica && body.size() + 32 > limits.replica)
+            return "-ERR replica buffer limit\r\n";
         if (!v2)
             return bulk(body);
         string out;
@@ -132,7 +141,8 @@ struct Store {
                 field(out, "delta");
                 if (v2)
                     field(out, to_string(from));
-                for (auto i = journal.recent.size() - (end - from); i < journal.recent.size(); ++i)
+                for (auto i = journal.recent.size() - static_cast<size_t>(end - from);
+                     i < journal.recent.size(); ++i)
                     if (v2)
                         field(out, journal.recent[i]);
                     else
@@ -144,7 +154,11 @@ struct Store {
         field(out, epoch);
         field(out, to_string(journal.revision));
         field(out, "full");
-        out += image();
+        try {
+            out += image(limits.replica ? limits.replica : SIZE_MAX);
+        } catch (const length_error &) {
+            return "-ERR replica buffer limit\r\n";
+        }
         return envelope(out, v2);
     }
     string receive(string_view data, bool v2 = false) {
@@ -257,7 +271,9 @@ struct Store {
             << ",\"evictions\":" << evictions
             << ",\"offset\":" << (upstream.empty() ? journal.revision : offset.load())
             << ",\"lag_ops\":" << lag
-            << ",\"heartbeat_ms\":" << (heartbeat ? millis() - heartbeat : -1) << "}";
+            << ",\"heartbeat_ms\":" << (heartbeat ? millis() - heartbeat : -1);
+        metrics.append(out);
+        out << "}";
         return bulk(out.str());
     }
     string execute(const Args &a) {
@@ -265,6 +281,14 @@ struct Store {
             return "";
         auto cmd = upper(a[0]);
         auto n = a.size();
+        if (cmd == "GET")
+            ++metrics.gets;
+        if (cmd == "SET")
+            ++metrics.sets;
+        if (n >= 2 && cmd != "SYNC" && a[1].size() > limits.key)
+            return "-ERR key limit\r\n";
+        if (cmd == "SET" && n >= 3 && a[2].size() > limits.value)
+            return "-ERR value limit\r\n";
         if (cmd == "PING" && n == 1)
             return "+PONG\r\n";
         if (cmd == "INFO" && n == 1)
@@ -323,6 +347,8 @@ struct Store {
             value = a[2];
             deadline = n == 5 ? now + 1000 * number(a[4], 1, (INT64_MAX - now) / 1000) : 0;
         }
+        if (value.size() > limits.value)
+            return "-ERR value limit\r\n";
         size_t cost = s.cost(key, value);
         if (cost > budget)
             return "-ERR exceeds shard capacity\r\n";
@@ -339,7 +365,7 @@ struct Store {
         journal.commit(change);
         for (auto &v : victims)
             s.erase(v);
-        evictions += victims.size();
+        evictions += static_cast<long long>(victims.size());
         s.put(key, value, deadline);
         return reply;
     }

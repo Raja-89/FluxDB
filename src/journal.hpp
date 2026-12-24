@@ -1,5 +1,5 @@
 #pragma once
-#include "common.hpp"
+#include "metrics.hpp"
 
 // Length-prefixed fields allow arbitrary byte strings, including newlines.
 inline void field(string &out, string_view value) {
@@ -10,7 +10,7 @@ inline string_view take(string_view &in) {
     auto pos = in.find(':');
     if (pos == in.npos)
         throw runtime_error("missing field");
-    size_t len = number(in.substr(0, pos));
+    size_t len = lengthNumber(in.substr(0, pos));
     in.remove_prefix(pos + 1);
     if (len > in.size())
         throw runtime_error("short field");
@@ -20,11 +20,12 @@ inline string_view take(string_view &in) {
 }
 inline uint32_t checksum(string_view s) {
     uint32_t h = 2166136261u;
-    for (unsigned char c : s)
-        h = (h ^ c) * 16777619u;
+    for (char c : s)
+        h = (h ^ static_cast<unsigned char>(c)) * 16777619u;
     return h;
 }
-// V2 protects the framing independently of the payload. Sequence zero is a snapshot.
+// V2 protects the framing independently of the payload. Sequence zero is a
+// snapshot.
 inline string frame(string_view payload, const string &identity, uint64_t generation,
                     uint64_t sequence) {
     string header = to_string(payload.size()) + " " + to_string(checksum(payload)) + " V2 " +
@@ -49,8 +50,16 @@ struct Descriptor {
             close(fd);
     }
 };
+inline thread_local bool checkpointing = false;
 inline void requireIO(bool success) {
     if (!success) {
+        int saved = errno;
+        if (checkpointing)
+            ++metrics.snapshotErrors;
+        cerr << "Fatal storage error: sync_failures=" << metrics.syncErrors
+             << " snapshot_failures=" << metrics.snapshotErrors
+             << "; inspect disk and permissions before restart\n";
+        errno = saved;
         perror("FluxDB storage failure");
         _exit(2); // never acknowledge a write after a failed append or sync
     }
@@ -61,7 +70,7 @@ inline void appendAll(int fd, string_view data) {
         if (n < 0 && errno == EINTR)
             continue;
         requireIO(n > 0);
-        data.remove_prefix(n);
+        data.remove_prefix(static_cast<size_t>(n));
     }
 }
 struct Journal {
@@ -90,6 +99,8 @@ struct Journal {
         hadSnapshot = fs::exists("flux.snap");
         initialized = fs::exists("flux.meta");
         string expected = env("EXPECTED_DB_ID");
+        if (verifyOnly && !initialized)
+            throw runtime_error("verification requires FluxDB2 metadata");
         if (initialized) {
             ifstream in("flux.meta");
             string tag;
@@ -99,6 +110,13 @@ struct Journal {
                 throw runtime_error("invalid or unexpected database identity");
             in.seekg(0);
             string text((istreambuf_iterator<char>(in)), {});
+            if (tag != "FluxDB2")
+                throw runtime_error("unsupported storage version, expected FluxDB2");
+            for (size_t i = 0; i < identity.size(); ++i) {
+                bool dash = i == 8 || i == 13 || i == 18 || i == 23;
+                if (dash ? identity[i] != '-' : !isxdigit(static_cast<unsigned char>(identity[i])))
+                    throw runtime_error("invalid storage UUID");
+            }
             if (text != manifest(identity, generation))
                 throw runtime_error("corrupt database manifest");
             if (!hadWal || !hadSnapshot)
@@ -113,14 +131,24 @@ struct Journal {
     }
     void openWal(bool create) {
         file.fd = open("flux.wal",
-                       O_WRONLY | O_APPEND | O_NOFOLLOW | (create ? O_CREAT | O_EXCL : 0), 0600);
+                       (verifyOnly ? O_RDONLY : O_WRONLY | O_APPEND) | O_NOFOLLOW |
+                           (create ? O_CREAT | O_EXCL : 0),
+                       0600);
         if (file.fd < 0 || flock(file.fd, LOCK_EX | LOCK_NB))
             throw runtime_error("WAL unavailable or locked");
-        requireIO(fsync(dir) == 0);
+        if (!verifyOnly)
+            requireIO(fsync(dir) == 0);
     }
     void sync() {
-        if (file.fd >= 0)
-            requireIO(fdatasync(file.fd) == 0);
+        if (file.fd >= 0 && !verifyOnly) {
+            auto start = chrono::steady_clock::now();
+            if (fdatasync(file.fd) != 0) {
+                ++metrics.syncErrors;
+                requireIO(false);
+            }
+            metrics.syncUs += Metrics::elapsed(start);
+            ++metrics.syncCount;
+        }
     }
     void publish(const char *temp, const char *name, const string &bytes) {
         int fd = open(temp, O_CREAT | O_TRUNC | O_WRONLY | O_NOFOLLOW, 0600);
@@ -137,13 +165,20 @@ struct Journal {
         sequence = 0;
     }
     void checkpoint(const string &state) {
+        auto start = chrono::steady_clock::now();
+        checkpointing = true;
         auto next = generation + 1;
         publish("flux.tmp", "flux.snap", frame(state, identity, next, 0));
         finishCheckpoint(next);
+        metrics.snapshotUs = Metrics::elapsed(start);
+        ++metrics.snapshots;
+        checkpointing = false;
     }
     void commit(const string &change) {
         lock_guard lock(guard);
-        appendAll(file.fd, frame(change, identity, generation, ++sequence));
+        auto bytes = frame(change, identity, generation, ++sequence);
+        appendAll(file.fd, bytes);
+        metrics.walBytes += bytes.size();
         if (policy == "always")
             sync();
         ++revision;
@@ -179,11 +214,12 @@ struct Journal {
             auto space = rest.find(' ');
             if (space == rest.npos)
                 throw runtime_error("bad record generation");
-            h.gen = number(rest.substr(0, space), 1, INT64_MAX - 1);
-            h.seq = number(rest.substr(space + 1));
+            h.gen = lengthNumber(rest.substr(0, space), 1, INT64_MAX - 1);
+            h.seq = lengthNumber(rest.substr(space + 1));
         }
-        h.length = number(string_view(text).substr(0, first));
-        h.hash = number(string_view(text).substr(first + 1, second - first - 1), 0, UINT32_MAX);
+        h.length = lengthNumber(string_view(text).substr(0, first));
+        h.hash =
+            lengthNumber(string_view(text).substr(first + 1, second - first - 1), 0, UINT32_MAX);
         return h;
     }
     // Only a prefix that this writer could have emitted is a torn V2 header.
@@ -209,7 +245,8 @@ struct Journal {
         fragment.remove_prefix(suffix.size());
         return fragment.size() <= 10 && fragment.find_first_not_of("0123456789") == fragment.npos;
     }
-    // Complete validation precedes repair. The caller runs before starting any worker.
+    // Complete validation precedes repair. The caller runs before starting any
+    // worker.
     void recover(auto apply, auto image, auto checkCapacity) {
         uint64_t snapshotGeneration = generation;
         size_t tail = 0;
@@ -225,21 +262,21 @@ struct Journal {
                 if (in.bad() || in.fail())
                     throw runtime_error("invalid or oversized header in " + path);
                 if (in.eof()) {
-                    string_view partial(buf, in.gcount());
+                    string_view partial(buf, static_cast<size_t>(in.gcount()));
                     if (!log || !initialized || !headerPrefix(partial))
                         throw runtime_error("invalid partial header in " + path);
                     break;
                 }
-                size_t headerBytes = in.gcount();
+                size_t headerBytes = static_cast<size_t>(in.gcount());
                 auto h = decode(string(buf, headerBytes - 1));
                 size_t remaining = total - valid - headerBytes;
                 if (h.id.empty()) {
-                    // Old two-field frames cannot prove their declared size. Never discard
-                    // an intact record after a damaged legacy length. A fragment without
-                    // even one field separator cannot contain a complete change.
+                    // Old two-field frames cannot prove their declared size. Never
+                    // discard an intact record after a damaged legacy length. A fragment
+                    // without even one field separator cannot contain a complete change.
                     if (initialized && log && h.length > remaining && remaining <= 64) {
                         string fragment(remaining, 0);
-                        if (in.read(fragment.data(), remaining) &&
+                        if (in.read(fragment.data(), static_cast<streamsize>(remaining)) &&
                             fragment.find_first_of(":\n") == fragment.npos)
                             break;
                     }
@@ -269,7 +306,8 @@ struct Journal {
                 if (!log && h.length != remaining)
                     throw runtime_error("extra snapshot records");
                 string payload(h.length, 0);
-                if (!in.read(payload.data(), h.length) || checksum(payload) != h.hash)
+                if (!in.read(payload.data(), static_cast<streamsize>(h.length)) ||
+                    checksum(payload) != h.hash)
                     throw runtime_error("corrupt " + path);
                 // A published newer image already contains every pre-rotation write.
                 if (!log || snapshotGeneration == generation)
@@ -290,6 +328,12 @@ struct Journal {
         if (hadWal)
             replay("flux.wal", true);
         checkCapacity();
+        if (verifyOnly) {
+            if (torn || snapshotGeneration != generation)
+                throw runtime_error("offline verification requires complete, "
+                                    "checkpoint-consistent files");
+            return;
+        }
         if (!initialized) {
             if (!hadWal)
                 openWal(true);
@@ -298,7 +342,7 @@ struct Journal {
             finishCheckpoint(snapshotGeneration);
         } else if (torn) {
             cerr << "Discarding incomplete WAL tail at " << tail << '\n';
-            requireIO(ftruncate(file.fd, tail) == 0);
+            requireIO(ftruncate(file.fd, static_cast<off_t>(tail)) == 0);
             sync();
         }
     }

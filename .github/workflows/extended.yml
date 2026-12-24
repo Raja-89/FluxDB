@@ -1,0 +1,27 @@
+name: Optional extended checks
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 2 * * 0'
+permissions:
+  contents: read
+jobs:
+  lab:
+    if: github.event_name == 'workflow_dispatch' || vars.ENABLE_EXTENDED == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [endurance, model, benchmark, restore]
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y redis-server python3-psutil
+      - run: bash scripts/extended.sh "${{ matrix.suite }}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ matrix.suite }}-evidence
+          path: qa/raw_results/
+          if-no-files-found: ignore
+          retention-days: 7

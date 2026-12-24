@@ -3,3 +3,5 @@
 !web/
 !api.py
 !flux.py
+!gateway_config.py
+!scripts/storage.py

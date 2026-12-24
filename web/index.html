@@ -8,7 +8,7 @@
 </style>
 <header><nav><b><svg width="32" height="32" viewBox="0 0 32 32" fill="#73e6be"><path d="M6 3H31L26 10H1ZM6 13H25L20 20H1ZM6 23H15L10 30H1Z"/></svg>FluxDB</b><span id="status" role="status">Connecting…</span></nav></header>
 <main>
-<div class="row"><h1>Database overview</h1><button id="pause">Pause updates</button></div>
+<div class="row"><h1>Database overview</h1><button id="authorize">Connect with read token</button><button id="pause">Pause updates</button></div>
 <div class="grid">
 <article><label>Live keys</label><strong id="keys">—</strong></article>
 <article><label>Commands / sec</label><strong id="rate">—</strong></article>
@@ -28,6 +28,7 @@
 <footer id="foot">Waiting for database metrics…</footer>
 </main>
 <script>
+let windowToken="";document.getElementById("authorize").onclick=()=>{windowToken=prompt("Read token (memory only)")||""}
 const $=id=>document.getElementById(id), show=(id,v)=>$(id).textContent=v, fmt=n=>n.toLocaleString('en-US'), mb=n=>(n/1048576).toFixed(2)
 let last,historyData=[],paused=false,busy=false
 $('pause').onclick=()=>{paused=!paused;show('pause',paused?'Resume updates':'Pause updates');if(paused)show('status','Ⅱ Paused');else tick()}
@@ -35,7 +36,7 @@ async function tick(){
  if(paused||busy)return
  busy=true
  try{
- const res=await fetch('/stats',{signal:AbortSignal.timeout(5000)})
+ const res=await fetch('/stats',{headers:windowToken?{Authorization:"Bearer "+windowToken}:{},signal:AbortSignal.timeout(5000)})
  if(!res.ok)throw Error()
  const d=await res.json(),t=Date.now()
  if(paused)return
