@@ -9,7 +9,7 @@ cmake -S . -B "$B/release" -DCMAKE_BUILD_TYPE=Release
 cmake --build "$B/release" -j2
 mkdir qa/raw_results
 cd qa
-export PYTHONPATH="$PWD/scripts"
+export PYTHONPATH="$PWD/scripts:${PYTHONPATH:-}"
 case "${1:-endurance}" in
   endurance) export SOAK_CPUS="${SOAK_CPUS:-$(python3 -c 'import os;print(",".join(map(str,sorted(os.sched_getaffinity(0))[:2])))')}"
     bash scripts/endurance.sh "${2:-1800}" ;;

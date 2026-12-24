@@ -16,7 +16,8 @@ jobs:
         suite: [endurance, model, benchmark, restore]
     steps:
       - uses: actions/checkout@v4
-      - run: sudo apt-get update && sudo apt-get install -y redis-server python3-psutil
+      - run: sudo apt-get update && sudo apt-get install -y redis-server python3-psutil python3-venv
+      - run: python3 -m venv --system-site-packages .venv && echo "$GITHUB_WORKSPACE/.venv/bin" >> "$GITHUB_PATH"
       - run: bash scripts/extended.sh "${{ matrix.suite }}"
       - uses: actions/upload-artifact@v4
         if: always()

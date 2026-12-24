@@ -3,7 +3,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 duration=${1:-1800}
 [[ "$duration" =~ ^[0-9]+$ ]] && ((duration>=1 && duration<=86400)) || exit 2
-export PYTHONPATH="$PWD/scripts:$B/pkg" RUN=soak BUILD=release PYTHONDONTWRITEBYTECODE=1
+export PYTHONPATH="$PWD/scripts:$B/pkg:${PYTHONPATH:-}" RUN=soak BUILD=release PYTHONDONTWRITEBYTECODE=1
 mkdir -p raw_results
 test ! -e raw_results/soak.jsonl && test ! -e raw_results/endurance.csv || { echo "Use an empty evidence directory";exit 2; }
 sha256sum scripts/endurance.sh stress/endurance.py scripts/lab.py "$B/release/fluxdb" >raw_results/soak.sha256

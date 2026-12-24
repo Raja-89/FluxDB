@@ -126,3 +126,9 @@ For explicit loopback development against the native process run FLUX_DEV=1 pyth
 ## Contributing and roadmap
 
 Reproduce an issue with synthetic data and include the build, configuration, expected output and smallest failing case. Keep corrections focused. Add a regression, run CTest and check diagnostics before proposing changes. Keep benchmarks independent of correctness tests. Never include real credentials, volumes or private traces. Next priorities are replica memory bounds, checkpoint pauses, more fault-path coverage, target-host failure drills and authenticated native peer transport.
+
+## Selected measurements
+
+The final Linux Release build passed five 60-second scheduled trials at 90,000 commands/s with a 157 µs median trial p99. One 70k trial and one 100k trial missed the same 5 ms threshold. The [measurement notes](docs/MEASUREMENTS.md) include workload settings, observed regressions and why this is not an SLA. Separate checks exercised one million keys and 10,000 idle connections. The C++ coverage run reached 95.0% of lines and 64.3% of branches.
+
+![Phase 7 and 8 throughput by pipeline depth](docs/charts/pipeline.png)
