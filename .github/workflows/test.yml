@@ -1,0 +1,26 @@
+name: FluxDB
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBENCHMARK_BASELINES=ON
+      - run: cmake --build build -j2
+      - run: ctest --test-dir build --output-on-failure
+      - run: docker compose up --build -d --wait
+      - run: |
+          curl -fsS -X PUT --data Raja http://127.0.0.1:8080/v1/keys/name
+          python3 flux.py SAVE
+          docker compose restart primary
+          docker compose up --wait -d
+          test "$(python3 flux.py GET name)" = Raja
+          for i in {1..20}; do
+            if [ "$(python3 flux.py --port 6381 GET name)" = Raja ]; then exit 0; fi
+            sleep 1
+          done
+          exit 1
+      - if: always()
+        run: docker compose down -v

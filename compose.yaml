@@ -1,0 +1,53 @@
+x-base: &base
+  image: fluxdb:local
+  restart: unless-stopped
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  healthcheck:
+    test: ["CMD", "python", "flux.py", "PING"]
+    interval: 5s
+    timeout: 3s
+    retries: 6
+  ulimits:
+    nofile: {soft: 32768, hard: 32768}
+
+services:
+  primary:
+    <<: *base
+    build: .
+    ports: ["127.0.0.1:${FLUX_PORT:-6380}:6380"]
+    volumes: ["primary-data:/data"]
+    environment:
+      EXPECTED_DB_ID: "${EXPECTED_DB_ID:-}"
+      SYNC: "${SYNC:-everysec}"
+      MAX_BYTES: "${MAX_BYTES:-67108864}"
+      SNAPSHOT_SEC: "${SNAPSHOT_SEC:-300}"
+  replica:
+    <<: *base
+    environment:
+      PRIMARY: primary
+      MAX_BYTES: "${MAX_BYTES:-67108864}"
+    depends_on:
+      primary: {condition: service_healthy}
+    tmpfs: ["/data:uid=10001,gid=10001"]
+    ports: ["127.0.0.1:${REPLICA_PORT:-6381}:6380"]
+    healthcheck:
+      test: ["CMD", "python", "flux.py", "EXISTS", "__health__"]
+      interval: 5s
+      timeout: 3s
+      retries: 6
+  api:
+    <<: *base
+    command: ["python", "api.py"]
+    environment: {DB_HOST: primary, REPLICA_HOST: replica}
+    depends_on:
+      primary: {condition: service_healthy}
+    ports: ["127.0.0.1:${WEB_PORT:-8080}:8080"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8080/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 6
+volumes:
+  primary-data:
