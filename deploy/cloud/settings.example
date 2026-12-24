@@ -1,0 +1,7 @@
+# Export in a trusted shell. Use absolute paths outside the checkout.
+export FLUX_STATE=/srv/flux-portfolio
+export DEMO_HTTPS_PORT=9443
+# Use lite or full for a new deployment. Keep the mode fixed per project.
+export FLUX_MODE=lite
+# For an approved public release only, provide a real hostname and certificate.
+# export FLUX_HOST=demo.example.org

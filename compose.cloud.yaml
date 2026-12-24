@@ -1,0 +1,49 @@
+# Apply after compose.yaml and compose.demo.yaml.
+services:
+  primary:
+    environment:
+      DATA_DIR: /data/live
+      WORKERS: "2"
+      SHARDS: "16"
+      MAX_BYTES: "8388608"
+      MAX_CLIENTS: "48"
+      MAX_KEY: "256"
+      MAX_VALUE: "1024"
+      MAX_PIPELINE: "16"
+      SYNC: everysec
+      SNAPSHOT_SEC: "300"
+    mem_limit: 256m
+    cpus: "1"
+  replica:
+    profiles: [full]
+    environment:
+      SHARDS: "16"
+      WORKERS: "2"
+      MAX_BYTES: "8388608"
+      MAX_CLIENTS: "48"
+      MAX_KEY: "256"
+      MAX_VALUE: "1024"
+    mem_limit: 256m
+    cpus: "0.5"
+  api:
+    mem_limit: 128m
+    environment:
+      HTTP_CLIENTS: "16"
+      REPLICA_HOST: "${CLOUD_PEER:-}"
+  demo:
+    stop_grace_period: 60s
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; assert urllib.request.urlopen('http://127.0.0.1:8090/assets/site.js',timeout=2).read(8)"]
+      interval: 5s
+      timeout: 3s
+      retries: 6
+  proxy:
+    volumes: !override ["./deploy/cloud/nginx.conf:/etc/nginx/nginx.conf:ro"]
+    ports: !override ["127.0.0.1:${DEMO_HTTPS_PORT:-9443}:8443"]
+    depends_on:
+      demo: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "nginx", "-t"]
+      interval: 10s
+      timeout: 4s
+      retries: 4
