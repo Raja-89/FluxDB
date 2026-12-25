@@ -17,3 +17,24 @@ flux.meta
 *.gcno
 artifacts/
 qa/raw_results/
+
+# Local tooling, test output and operator state
+.venv/
+node_modules/
+.coverage
+coverage*.html
+coverage*.css
+*.gcov
+*.profraw
+*.profdata
+*.o
+*.a
+*.so
+*.out
+*.crt
+*.p12
+*.pfx
+flux.tmp
+flux.meta.tmp
+backup-*/
+.DS_Store

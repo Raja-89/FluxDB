@@ -1,0 +1,3 @@
+PASS verified TLS, secure cookies, independent namespaces, sample CRUD, admin and monitoring isolation
+PASS application quota after 40 requests
+PASS independent session value expired after 120 seconds

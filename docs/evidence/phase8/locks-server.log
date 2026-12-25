@@ -1,0 +1,24 @@
+everysec 1
+FluxDB 0.8.0 ready, recovery_us=4154 storage=FluxDB2
+FluxDB primary on port 49023
+mutex calls=32006 total_ns=247669838 gt10us=914 gt1ms=51
+write calls=16002 total_ns=49357396 gt10us=262 gt1ms=1
+fdatasync calls=2 total_ns=17085592 gt10us=2 gt1ms=1
+everysec 16
+FluxDB 0.8.0 ready, recovery_us=4435 storage=FluxDB2
+FluxDB primary on port 38637
+mutex calls=32066 total_ns=299834614 gt10us=3883 gt1ms=11
+write calls=16002 total_ns=52829356 gt10us=320 gt1ms=0
+fdatasync calls=2 total_ns=16996918 gt10us=2 gt1ms=1
+always 1
+FluxDB 0.8.0 ready, recovery_us=5365 storage=FluxDB2
+FluxDB primary on port 55041
+mutex calls=32035 total_ns=40150627680 gt10us=431 gt1ms=429
+write calls=16002 total_ns=196663268 gt10us=10094 gt1ms=0
+fdatasync calls=16002 total_ns=10639674770 gt10us=16002 gt1ms=119
+always 16
+FluxDB 0.8.0 ready, recovery_us=4326 storage=FluxDB2
+FluxDB primary on port 50233
+mutex calls=33570 total_ns=37880408925 gt10us=6914 gt1ms=5925
+write calls=16002 total_ns=230922254 gt10us=13005 gt1ms=0
+fdatasync calls=16002 total_ns=11560833099 gt10us=16002 gt1ms=393

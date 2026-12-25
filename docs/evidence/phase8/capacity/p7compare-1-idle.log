@@ -1,0 +1,2 @@
+epoll workers=4 shards=16 364,480 ops/s batch p99=3.100 ms peak RSS=4.8 MiB
+10000 idle sockets verified, peak RSS=5.4 MiB

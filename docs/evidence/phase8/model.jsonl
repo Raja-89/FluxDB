@@ -1,0 +1,5 @@
+{"id": "D01", "title": "1000 deterministic model operations plus final full sweep", "status": "PASS", "seconds": 0.3115, "detail": {"seed": 401, "n": 1000, "remaining": 496, "redis": false, "seconds": 0.0466}}
+{"id": "D02", "title": "10000 deterministic model operations plus final full sweep", "status": "PASS", "seconds": 0.3655, "detail": {"seed": 1229, "n": 10000, "remaining": 3532, "redis": false, "seconds": 0.098}}
+{"id": "D03", "title": "100000 deterministic model operations plus final full sweep", "status": "PASS", "seconds": 0.8097, "detail": {"seed": 90417, "n": 100000, "remaining": 6557, "redis": false, "seconds": 0.5938}}
+{"id": "D04", "title": "1000000 deterministic model operations plus final full sweep", "status": "PASS", "seconds": 5.9322, "detail": {"seed": 654321, "n": 1000000, "remaining": 6557, "redis": false, "seconds": 5.6586}}
+{"id": "D05", "title": "100k paired RESP operations against disposable Redis with AOF", "status": "PASS", "seconds": 1.1348, "detail": {"seed": 78901, "n": 100000, "remaining": 6553, "redis": true, "seconds": 0.9049}}

@@ -1,0 +1,78 @@
+{"id": "R01", "title": "Two replicas bootstrap and match 3,000 keys", "status": "PASS", "seconds": 0.0371, "detail": {"ms": 0.976, "keys": 3000, "offset": 3000, "image_bytes": 42780}}
+{"id": "R02", "title": "Read-only enforcement, delete, TTL, increment and checkpoint propagation", "status": "PASS", "seconds": 2.0476, "detail": {"ms": 0.935, "keys": 2899, "offset": 3102, "image_bytes": 41687}}
+{"id": "R03", "title": "Replica restart during writes", "status": "PASS", "seconds": 0.3446, "detail": {"ms": 89.325, "keys": 2899, "offset": 3103, "image_bytes": 41690}}
+{"id": "R04", "title": "Stale-read cutoff, primary restart and new epoch", "status": "PASS", "seconds": 5.8224, "detail": {"ms": 397.289, "keys": 2899, "offset": 1, "image_bytes": 41691}}
+{"id": "R05", "title": "Slow replica isolated from healthy peer and catches up", "status": "PASS", "seconds": 0.2135, "detail": {"ms": 12.532, "keys": 3000, "offset": 3001, "image_bytes": 34890}}
+{"id": "R06", "title": "16,384-entry history rollover and forced full resynchronization", "status": "PASS", "seconds": 0.2046, "detail": {"ms": 32.937, "keys": 3000, "offset": 20002, "image_bytes": 35390}}
+{"id": "R07", "title": "25 timed writes until observed at replica", "status": "PASS", "seconds": 4.9609, "detail": {"median": 198.816, "maximum": 209.818}}
+{"id": "R08", "title": "8 MiB history rollover with 500k values", "status": "PASS", "seconds": 0.3447, "detail": {"VmHWM": 24140, "VmRSS": 20892, "Threads": 5, "fds": 10}}
+{"id": "R09", "title": "Primary eviction wins despite different replica recency", "status": "PASS", "seconds": 0.8548, "detail": null}
+{"id": "F01", "title": "Case-sensitive keys, overwrite and repeated delete/reinsert", "status": "PASS", "seconds": 0.0043, "detail": null}
+{"id": "F02", "title": "Empty key and value", "status": "PASS", "seconds": 0.0004, "detail": null}
+{"id": "F03", "title": "UTF-8 round trip", "status": "PASS", "seconds": 0.0004, "detail": null}
+{"id": "F04", "title": "Binary and null bytes", "status": "PASS", "seconds": 0.0003, "detail": null}
+{"id": "F05", "title": "Whitespace and punctuation", "status": "PASS", "seconds": 0.0003, "detail": null}
+{"id": "F06", "title": "Long key and value", "status": "PASS", "seconds": 0.0039, "detail": null}
+{"id": "F07", "title": "Signed 64-bit boundaries and rejected increments preserve data", "status": "PASS", "seconds": 0.0052, "detail": null}
+{"id": "F08", "title": "Unknown, unsupported, missing and extra arguments and invalid options", "status": "PASS", "seconds": 0.0044, "detail": null}
+{"id": "F09", "title": "PING and INFO counters", "status": "PASS", "seconds": 0.0011, "detail": null}
+{"id": "N01", "title": "Exactly 1 MiB RESP frame and one byte over", "status": "PASS", "seconds": 0.0159, "detail": 1048541}
+{"id": "N02", "title": "Bytewise input, half-close, quoted inline and ordered mixed pipeline", "status": "PASS", "seconds": 0.0355, "detail": null}
+{"id": "N03", "title": "Ordinary invalid frames return protocol error then EOF", "status": "PASS", "seconds": 0.001, "detail": null}
+{"id": "N04", "title": "Paused reader, multi-megabyte writes, unrelated client progress", "status": "PASS", "seconds": 0.2085, "detail": {"other_ping_ms": 0.40875698323361576}}
+{"id": "N05", "title": "500 interrupted frames, descriptor reuse and cleanup", "status": "PASS", "seconds": 0.1317, "detail": [{"VmHWM": 13924, "VmRSS": 13924, "Threads": 5, "fds": 10}, {"VmHWM": 13924, "VmRSS": 13924, "Threads": 5, "fds": 10}]}
+{"id": "F10", "title": "Interactive CLI quoting, nil display and quit", "status": "PASS", "seconds": 0.0425, "detail": null}
+{"id": "N06", "title": "MAX_CLIENTS rejection and admission after close", "status": "PASS", "seconds": 0.3301, "detail": null}
+{"id": "T01", "title": "TTL sentinel values, invalid EX, large deadline", "status": "PASS", "seconds": 0.0022, "detail": null}
+{"id": "T02", "title": "Deadline renewal, removal, deletion, recreation and INCR", "status": "PASS", "seconds": 1.1231, "detail": null}
+{"id": "T03", "title": "2,000 simultaneous deadlines across snapshot and downtime", "status": "PASS", "seconds": 1.346, "detail": null}
+{"id": "M01", "title": "Exact budget, LRU hot key, expiry, rejection, replacement and replay", "status": "PASS", "seconds": 1.6644, "detail": null}
+{"id": "M02", "title": "Six allocation and release cycles of 20k keys", "status": "PASS", "seconds": 1.5774, "detail": [[0, "SET", 7946670, {"VmHWM": 13988, "VmRSS": 13988, "Threads": 5, "fds": 10}], [0, "DEL", 0, {"VmHWM": 14028, "VmRSS": 14028, "Threads": 5, "fds": 10}], [1, "SET", 7946670, {"VmHWM": 17472, "VmRSS": 17472, "Threads": 5, "fds": 10}], [1, "DEL", 0, {"VmHWM": 17484, "VmRSS": 17484, "Threads": 5, "fds": 10}], [2, "SET", 7946670, {"VmHWM": 19508, "VmRSS": 19508, "Threads": 5, "fds": 10}], [2, "DEL", 0, {"VmHWM": 19508, "VmRSS": 19508, "Threads": 5, "fds": 10}], [3, "SET", 7946670, {"VmHWM": 19784, "VmRSS": 19784, "Threads": 5, "fds": 10}], [3, "DEL", 0, {"VmHWM": 19608, "VmRSS": 18624, "Threads": 5, "fds": 10}], [4, "SET", 7946670, {"VmHWM": 19644, "VmRSS": 19644, "Threads": 5, "fds": 10}], [4, "DEL", 0, {"VmHWM": 19608, "VmRSS": 19504, "Threads": 5, "fds": 10}], [5, "SET", 7946670, {"VmHWM": 19608, "VmRSS": 19516, "Threads": 5, "fds": 10}], [5, "DEL", 0, {"VmHWM": 19608, "VmRSS": 18900, "Threads": 5, "fds": 10}]]}
+{"id": "I01", "title": "fail_write during WAL append", "status": "PASS", "seconds": 0.2454, "detail": {"marker": "fail_write", "exit": 2, "acked_mutations": 2, "recovered_counter": 42, "ready_ms": 12.85217099939473, "uncertain": 0}}
+{"id": "I02", "title": "fail_sync during WAL append", "status": "PASS", "seconds": 0.2503, "detail": {"marker": "fail_sync", "exit": 2, "acked_mutations": 2, "recovered_counter": 43, "ready_ms": 13.627158012241125, "uncertain": 1}}
+{"id": "I03", "title": "kill_write during WAL append", "status": "PASS", "seconds": 0.2512, "detail": {"marker": "kill_write", "exit": -9, "acked_mutations": 2, "recovered_counter": 42, "ready_ms": 13.543701992603019, "uncertain": 0}}
+{"id": "I04", "title": "kill_write during checkpoint", "status": "PASS", "seconds": 0.254, "detail": {"marker": "kill_write", "exit": -9, "acked_mutations": 2, "recovered_counter": 42, "ready_ms": 13.603783008875325, "uncertain": 0}}
+{"id": "I05", "title": "kill_rotate during checkpoint", "status": "PASS", "seconds": 0.253, "detail": {"marker": "kill_rotate", "exit": -9, "acked_mutations": 2, "recovered_counter": 42, "ready_ms": 13.34197202231735, "uncertain": 0}}
+{"id": "I06", "title": "fail_rename during checkpoint", "status": "PASS", "seconds": 0.2526, "detail": {"marker": "fail_rename", "exit": 2, "acked_mutations": 2, "recovered_counter": 42, "ready_ms": 13.958181021735072, "uncertain": 0}}
+{"id": "I11", "title": "interrupt_write preserves reply and durable value", "status": "PASS", "seconds": 0.4584, "detail": null}
+{"id": "I12", "title": "short_write preserves reply and durable value", "status": "PASS", "seconds": 0.4571, "detail": null}
+{"id": "I13", "title": "interrupt_send preserves reply and durable value", "status": "PASS", "seconds": 0.4578, "detail": null}
+{"id": "I14", "title": "retry_send preserves reply and durable value", "status": "PASS", "seconds": 0.4579, "detail": null}
+{"id": "I15", "title": "short_send preserves reply and durable value", "status": "PASS", "seconds": 0.4586, "detail": null}
+{"id": "I16", "title": "interrupt_recv preserves reply and durable value", "status": "PASS", "seconds": 0.4572, "detail": null}
+{"id": "I17", "title": "retry_recv preserves reply and durable value", "status": "PASS", "seconds": 0.4567, "detail": null}
+{"id": "U01", "title": "Direct component fixture / parser", "status": "PASS", "seconds": 0.0029, "detail": null}
+{"id": "U02", "title": "Direct component fixture / expiry", "status": "PASS", "seconds": 0.0018, "detail": null}
+{"id": "U03", "title": "Direct component fixture / duplicate", "status": "PASS", "seconds": 0.0075, "detail": null}
+{"id": "U04", "title": "Direct component fixture / stale", "status": "PASS", "seconds": 0.006, "detail": null}
+{"id": "U05", "title": "Direct component fixture / partial", "status": "PASS", "seconds": 0.0058, "detail": null}
+{"id": "H01", "title": "Dashboard, health, stats JSON and Prometheus fields", "status": "PASS", "seconds": 0.0033, "detail": null}
+{"id": "H02", "title": "Percent-encoded binary key, UTF-8 body, empty and opaque non-JSON", "status": "PASS", "seconds": 0.0061, "detail": null}
+{"id": "H03", "title": "HTTP errors, missing length, unknown method, malformed TTL and preserved data", "status": "PASS", "seconds": 0.0058, "detail": null}
+{"id": "H04", "title": "Exactly 1,000,000 combined bytes and excess Content-Length", "status": "PASS", "seconds": 0.0159, "detail": null}
+{"id": "H05", "title": "Eight HTTP clients cross-check 120 keys over TCP", "status": "PASS", "seconds": 0.0907, "detail": {"VmHWM": 25608, "VmRSS": 25608, "Threads": 1, "fds": 4}}
+{"id": "H06", "title": "Unavailable database returns 503 then recovers", "status": "PASS", "seconds": 0.2813, "detail": null}
+{"id": "P01", "title": "always WAL, snapshot, updates, delete, kill and repeated replay", "status": "PASS", "seconds": 1.8161, "detail": {"acked": 1200, "recovered_keys": 900, "wrong": 0, "missing": 0, "extra": 0, "ready_ms": [13.852534000761807, 13.829678995534778, 13.613485993118957, 13.613245013402775]}}
+{"id": "P02", "title": "everysec WAL, snapshot, updates, delete, kill and repeated replay", "status": "PASS", "seconds": 0.9718, "detail": {"acked": 1200, "recovered_keys": 900, "wrong": 0, "missing": 0, "extra": 0, "ready_ms": [13.377021998167038, 14.07002899213694, 13.198389991885051, 13.304629013873637]}}
+{"id": "P03", "title": "os WAL, snapshot, updates, delete, kill and repeated replay", "status": "PASS", "seconds": 0.9794, "detail": {"acked": 1200, "recovered_keys": 900, "wrong": 0, "missing": 0, "extra": 0, "ready_ms": [13.560108985984698, 13.809703988954425, 13.970155006973073, 13.220180990174413]}}
+{"id": "P04", "title": "Terminate during 10k write pipeline and verify recovered prefix", "status": "PASS", "seconds": 0.2712, "detail": {"ack_observed": 2000, "keys": 2071, "unconfirmed": 71, "missing": 0, "wrong": 0, "ready_ms": 13.772281003184617}}
+{"id": "P10", "title": "Persistence damage or missing file / incomplete", "status": "PASS", "seconds": 0.4595, "detail": {"kind": "incomplete", "acked": 3, "recovered": 3, "values": "[b'aa', b'bb', b'cc']", "original_bytes": 234, "after_bytes": 234, "ready_ms": 14.019301015650854}}
+{"id": "P11", "title": "Persistence damage or missing file / short-header", "status": "PASS", "seconds": 0.4617, "detail": {"kind": "short-header", "acked": 3, "recovered": 3, "values": "[b'aa', b'bb', b'cc']", "original_bytes": 237, "after_bytes": 237, "ready_ms": 13.976138987345621}}
+{"id": "P12", "title": "Persistence damage or missing file / payload", "status": "PASS", "seconds": 0.2459, "detail": "refused startup"}
+{"id": "P13", "title": "Persistence damage or missing file / snap-payload", "status": "PASS", "seconds": 0.2546, "detail": "refused startup"}
+{"id": "P14", "title": "Persistence damage or missing file / snap-truncated", "status": "PASS", "seconds": 0.2511, "detail": "refused startup"}
+{"id": "P15", "title": "Persistence damage or missing file / length", "status": "PASS", "seconds": 0.246, "detail": "refused startup"}
+{"id": "P16", "title": "Persistence damage or missing file / snap-missing", "status": "PASS", "seconds": 0.2516, "detail": "refused startup"}
+{"id": "P17", "title": "Persistence damage or missing file / wal-missing", "status": "PASS", "seconds": 0.2452, "detail": "refused startup"}
+{"id": "P18", "title": "Fresh-directory binary backup restore with TTL", "status": "PASS", "seconds": 0.4603, "detail": 13.308260997291654}
+{"id": "P20", "title": "Startup rejection / readonly", "status": "PASS", "seconds": 0.014, "detail": "start exit 1"}
+{"id": "P21", "title": "Startup rejection / file", "status": "PASS", "seconds": 0.0138, "detail": "start exit 1"}
+{"id": "P22", "title": "Startup rejection / lock", "status": "PASS", "seconds": 0.2447, "detail": "start exit 1"}
+{"id": "P23", "title": "Startup rejection / policy", "status": "PASS", "seconds": 0.0149, "detail": "start exit 1"}
+{"id": "P24", "title": "Startup rejection / shrink", "status": "PASS", "seconds": 0.2423, "detail": "start exit 1"}
+{"id": "G01", "title": "Original damaged WAL artifact is preserved byte-for-byte", "status": "PASS", "seconds": 0.0171, "detail": {"flux.wal": "63be2cf9eca0aec8c22e68aa070c6f2f6af28d674b9f4be630b0603dbfbbbffe"}}
+{"id": "G02", "title": "Original valid WAL artifact upgrades and reopens", "status": "PASS", "seconds": 0.4583, "detail": {"imported": 3, "source_sha256": "3b61e5f16ce394f4350ab61f4736a6790faf97756c043f7efec00461040228d7"}}
+{"id": "G03", "title": "V2 middle-length damage refuses readiness without modifying disk", "status": "PASS", "seconds": 0.2482, "detail": {"before": "9d6ab7f50c48443eb4c146af222e009a346c654b58bf1ef117f3794c17a57f2f", "after": "9d6ab7f50c48443eb4c146af222e009a346c654b58bf1ef117f3794c17a57f2f", "bytes": 235}}
+{"id": "G04", "title": "Foreign files and missing or mismatched pinned identity", "status": "PASS", "seconds": 0.7462, "detail": "foreign snapshot, foreign WAL, wrong identity, blank mount rejected; matched volume restored"}
+{"id": "G05", "title": "One port, multiple worker counts, independent directories", "status": "PASS", "seconds": 0.2468, "detail": "3 duplicate primaries rejected, 100 of 100 reads matched"}
+{"id": "G06", "title": "Old executable to v2 conversion, pinned restart and rollback from untouched backup", "status": "PASS", "seconds": 0.9684, "detail": {"keys": 903, "original_files": {"flux.snap": "5fcf01c96ae292eefa571c4530f7121bc0385ec9adcc652faed8da84831b7a28", "flux.wal": "fa61bd0c298f6e9e91fe4c71c15876456cb1c28db4bb2e9887cb7273b3cbf467"}, "before_counter": 42, "after_counter": 43, "rollback_counter": 42}}

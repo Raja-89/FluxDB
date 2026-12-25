@@ -4,7 +4,7 @@ Five alternating capacity runs per revision verified every restored value at one
 
 The GCC coverage build exercised 950 of 1,000 lines, 1,378 of 2,142 branches and all 76 functions across the server sources. This excludes Python, browser scripts and clients.
 
-The [older development measurements](../BENCHMARKS.md) are historical. The current study uses a native loopback driver, 8 connections, 10,000 keys, 64-byte payloads, 4 workers, 16 shards, everysec persistence and no automatic checkpoint for scheduled rate trials. A one-minute step must deliver 99% of the offered rate, zero errors and p99 at most 5 ms. Repetition matters because shared-host tails vary.
+The [older development measurements](HISTORICAL_BASELINE.md) are historical. The current study uses a native loopback driver, 8 connections, 10,000 keys, 64-byte payloads, 4 workers, 16 shards, everysec persistence and no automatic checkpoint for scheduled rate trials. A one-minute step must deliver 99% of the offered rate, zero errors and p99 at most 5 ms. Repetition matters because shared-host tails vary.
 
 ## Measured rate and variation
 

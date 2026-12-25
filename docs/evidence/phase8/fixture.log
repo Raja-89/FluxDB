@@ -1,0 +1,10 @@
+parser 0 b'' b''
+{"id": "U01", "title": "Direct component fixture / parser", "status": "PASS", "seconds": 0.0028, "detail": null}
+expiry 0 b'' b''
+{"id": "U02", "title": "Direct component fixture / expiry", "status": "PASS", "seconds": 0.0022, "detail": null}
+duplicate 0 b'offset=2 value=$3\r\ntwo\r\n\n' b''
+{"id": "U03", "title": "Direct component fixture / duplicate", "status": "PASS", "seconds": 0.006, "detail": null}
+stale 0 b'caught stale sync revision\noffset=2 value=$3\r\ntwo\r\n\n' b''
+{"id": "U04", "title": "Direct component fixture / stale", "status": "PASS", "seconds": 0.0063, "detail": null}
+partial 0 b'caught short field\noffset=2 value=$3\r\ntwo\r\n\n' b''
+{"id": "U05", "title": "Direct component fixture / partial", "status": "PASS", "seconds": 0.0064, "detail": null}

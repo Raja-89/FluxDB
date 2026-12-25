@@ -1,0 +1,6 @@
+Linux 6.17.0-41-generic x86_64 GNU/Linux
+CPU(s):                                  16
+Model name:                              AMD Ryzen 7 7435HS
+g++ (Ubuntu 15.2.0-4ubuntu4) 15.2.0
+cmake version 3.31.6
+Python 3.14.10

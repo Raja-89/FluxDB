@@ -6,3 +6,14 @@
 !gateway_config.py
 !scripts/storage.py
 !demo/
+**/__pycache__/
+**/*.pyc
+**/.env*
+**/node_modules/
+**/secrets/
+**/*.pem
+**/*.key
+**/*.crt
+**/flux.wal
+**/flux.snap
+**/flux.meta

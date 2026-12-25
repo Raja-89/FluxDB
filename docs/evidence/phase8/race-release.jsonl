@@ -1,0 +1,5 @@
+{"id": "C01", "title": "10 simultaneous clients \u00d7 1,000 INCR with ordered history", "status": "PASS", "seconds": 0.5273, "detail": {"acknowledged": 10000, "final": 10000, "max_batch_ms": 6.929642}}
+{"id": "C02", "title": "100 simultaneous clients \u00d7 1,000 INCR with ordered history", "status": "PASS", "seconds": 1.2369, "detail": {"acknowledged": 100000, "final": 100000, "max_batch_ms": 66.483475}}
+{"id": "C03", "title": "14 readers/writers with resize, TTL, snapshots and live replica", "status": "PASS", "seconds": 2.6077, "detail": {"keys": 24001, "evictions": 0, "elapsed": [1.4, 1.401, 1.398, 1.401, 1.399, 1.42, 1.399, 1.4, 1.397, 1.397, 1.396, 1.397, 1.414, 1.223]}}
+{"id": "C04", "title": "14 readers/writers under eviction, checkpoint and replica pressure", "status": "PASS", "seconds": 2.5578, "detail": {"keys": 463, "evictions": 23539, "elapsed": [1.311, 1.312, 1.331, 1.326, 1.31, 1.332, 1.332, 1.332, 1.303, 1.304, 1.304, 1.304, 1.322, 1.229]}}
+{"id": "C05", "title": "SIGTERM with pending pipeline retains all observed replies", "status": "PASS", "seconds": 0.4671, "detail": {"sent": 4000, "acked": 256, "recovered": 512}}

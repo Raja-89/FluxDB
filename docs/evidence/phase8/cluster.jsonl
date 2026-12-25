@@ -1,0 +1,9 @@
+{"id": "R01", "title": "Two replicas bootstrap and match 3,000 keys", "status": "PASS", "seconds": 0.0372, "detail": {"ms": 1.028, "keys": 3000, "offset": 3000, "image_bytes": 42780}}
+{"id": "R02", "title": "Read-only enforcement, delete, TTL, increment and checkpoint propagation", "status": "PASS", "seconds": 2.0574, "detail": {"ms": 0.826, "keys": 2899, "offset": 3102, "image_bytes": 41687}}
+{"id": "R03", "title": "Replica restart during writes", "status": "PASS", "seconds": 0.3355, "detail": {"ms": 78.391, "keys": 2899, "offset": 3103, "image_bytes": 41690}}
+{"id": "R04", "title": "Stale-read cutoff, primary restart and new epoch", "status": "PASS", "seconds": 5.8124, "detail": {"ms": 290.622, "keys": 2899, "offset": 1, "image_bytes": 41691}}
+{"id": "R05", "title": "Slow replica isolated from healthy peer and catches up", "status": "PASS", "seconds": 0.2, "detail": {"ms": 1.884, "keys": 3000, "offset": 3001, "image_bytes": 34890}}
+{"id": "R06", "title": "16,384-entry history rollover and forced full resynchronization", "status": "PASS", "seconds": 0.2095, "detail": {"ms": 85.081, "keys": 3000, "offset": 20002, "image_bytes": 35390}}
+{"id": "R07", "title": "25 timed writes until observed at replica", "status": "PASS", "seconds": 4.9696, "detail": {"median": 198.142, "maximum": 209.285}}
+{"id": "R08", "title": "8 MiB history rollover with 500k values", "status": "PASS", "seconds": 0.2778, "detail": {"VmHWM": 18292, "VmRSS": 18292, "Threads": 5, "fds": 10}}
+{"id": "R09", "title": "Primary eviction wins despite different replica recency", "status": "PASS", "seconds": 0.8543, "detail": null}

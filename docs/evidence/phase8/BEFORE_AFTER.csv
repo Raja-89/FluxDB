@@ -1,0 +1,15 @@
+workload,unit,phase7,phase8,change,p7_p99_us,p8_p99_us
+Pipeline depth 1,commands/s,104446,125471,+20.1%,111,133
+Pipeline depth 8,commands/s,542485,641383,+18.2%,319,245
+Pipeline depth 32,commands/s,725018,793895,+9.5%,850,839
+"GET at 1,000 clients",commands/s,98108,125573,+28.0%,9711,8871
+Mixed solo,commands/s,109821,132664,+20.8%,146,81
+Mixed with follower,commands/s,111183,125079,+12.5%,113,135
+SET everysec,commands/s,101295,106625,+5.3%,200,176
+SET always,commands/s,1467,1360,-7.3%,10778,12908
+HTTP GET dev,commands/s,2537,2996,+18.1%,3056.060988456011,1998.2900121249259
+WAL startup,ms,932.302,926.518,-0.6%,,
+Snapshot startup,ms,426.664,538.933,+26.3%,,
+Peak memory,KiB,276524.0,276496.0,-0.0%,,
+WAL size,B,103260250.0,103260535.0,+0.0%,,
+Restored RSS/key,B,219.06,219.03,-0.0%,,

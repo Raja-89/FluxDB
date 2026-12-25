@@ -1,0 +1,12 @@
+HTTP/1.1 200 OK
+Server: nginx
+Content-Type: text/javascript
+Content-Length: 21768
+Connection: keep-alive
+X-Content-Type-Options: nosniff
+Cache-Control: no-cache
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Permissions-Policy: camera=(), microphone=(), geolocation=()
+Strict-Transport-Security: max-age=86400
+Referrer-Policy: no-referrer

@@ -1,0 +1,5 @@
+{"id": "G01", "title": "Original damaged WAL artifact is preserved byte-for-byte", "status": "PASS", "seconds": 0.0172, "detail": {"flux.wal": "63be2cf9eca0aec8c22e68aa070c6f2f6af28d674b9f4be630b0603dbfbbbffe"}}
+{"id": "G02", "title": "Original valid WAL artifact upgrades and reopens", "status": "PASS", "seconds": 0.458, "detail": {"imported": 3, "source_sha256": "3b61e5f16ce394f4350ab61f4736a6790faf97756c043f7efec00461040228d7"}}
+{"id": "G03", "title": "V2 middle-length damage refuses readiness without modifying disk", "status": "PASS", "seconds": 0.247, "detail": {"before": "06f5bc4fbcaf449119adc9c8f2981ea6d33be7592a37a6e478d1da0315cabbb7", "after": "06f5bc4fbcaf449119adc9c8f2981ea6d33be7592a37a6e478d1da0315cabbb7", "bytes": 235}}
+{"id": "G04", "title": "Foreign files and missing or mismatched pinned identity", "status": "PASS", "seconds": 0.7455, "detail": "foreign snapshot, foreign WAL, wrong identity, blank mount rejected; matched volume restored"}
+{"id": "G05", "title": "One port, multiple worker counts, independent directories", "status": "PASS", "seconds": 0.2485, "detail": "3 duplicate primaries rejected, 100 of 100 reads matched"}

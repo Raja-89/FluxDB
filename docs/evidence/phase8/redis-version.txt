@@ -1,0 +1,1 @@
+Redis version=8.0.2, bits=64, commit=00000000, modified=0, pid=2739, just started

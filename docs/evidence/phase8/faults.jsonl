@@ -1,0 +1,13 @@
+{"id": "I01", "title": "fail_write during WAL append", "status": "PASS", "seconds": 0.2484, "detail": {"marker": "fail_write", "exit": 2, "acked_mutations": 2, "recovered_counter": 42, "ready_ms": 14.080669992836192, "uncertain": 0}}
+{"id": "I02", "title": "fail_sync during WAL append", "status": "PASS", "seconds": 0.2501, "detail": {"marker": "fail_sync", "exit": 2, "acked_mutations": 2, "recovered_counter": 43, "ready_ms": 13.206731993705034, "uncertain": 1}}
+{"id": "I03", "title": "kill_write during WAL append", "status": "PASS", "seconds": 0.2477, "detail": {"marker": "kill_write", "exit": -9, "acked_mutations": 2, "recovered_counter": 42, "ready_ms": 12.814421992516145, "uncertain": 0}}
+{"id": "I04", "title": "kill_write during checkpoint", "status": "PASS", "seconds": 0.2502, "detail": {"marker": "kill_write", "exit": -9, "acked_mutations": 2, "recovered_counter": 42, "ready_ms": 13.065169012406841, "uncertain": 0}}
+{"id": "I05", "title": "kill_rotate during checkpoint", "status": "PASS", "seconds": 0.2515, "detail": {"marker": "kill_rotate", "exit": -9, "acked_mutations": 2, "recovered_counter": 42, "ready_ms": 13.367842009756714, "uncertain": 0}}
+{"id": "I06", "title": "fail_rename during checkpoint", "status": "PASS", "seconds": 0.2511, "detail": {"marker": "fail_rename", "exit": 2, "acked_mutations": 2, "recovered_counter": 42, "ready_ms": 13.310725975316018, "uncertain": 0}}
+{"id": "I11", "title": "interrupt_write preserves reply and durable value", "status": "PASS", "seconds": 0.4562, "detail": null}
+{"id": "I12", "title": "short_write preserves reply and durable value", "status": "PASS", "seconds": 0.4577, "detail": null}
+{"id": "I13", "title": "interrupt_send preserves reply and durable value", "status": "PASS", "seconds": 0.4568, "detail": null}
+{"id": "I14", "title": "retry_send preserves reply and durable value", "status": "PASS", "seconds": 0.4562, "detail": null}
+{"id": "I15", "title": "short_send preserves reply and durable value", "status": "PASS", "seconds": 0.4572, "detail": null}
+{"id": "I16", "title": "interrupt_recv preserves reply and durable value", "status": "PASS", "seconds": 0.458, "detail": null}
+{"id": "I17", "title": "retry_recv preserves reply and durable value", "status": "PASS", "seconds": 0.4561, "detail": null}

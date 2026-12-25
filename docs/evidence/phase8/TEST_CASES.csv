@@ -1,0 +1,164 @@
+case_id,suite,check,status,evidence,observation
+G01,phase7,Original damaged WAL artifact is preserved byte-for-byte,PASS,raw_results/phase7.jsonl,"{""flux.wal"": ""63be2cf9eca0aec8c22e68aa070c6f2f6af28d674b9f4be630b0603dbfbbbffe""}"
+G02,phase7,Original valid WAL artifact upgrades and reopens,PASS,raw_results/phase7.jsonl,"{""imported"": 3, ""source_sha256"": ""3b61e5f16ce394f4350ab61f4736a6790faf97756c043f7efec00461040228d7""}"
+G03,phase7,V2 middle-length damage refuses readiness without modifying disk,PASS,raw_results/phase7.jsonl,"{""before"": ""06f5bc4fbcaf449119adc9c8f2981ea6d33be7592a37a6e478d1da0315cabbb7"", ""after"": ""06f5bc4fbcaf449119adc9c8f2981ea6d33be7592a37a6e478d1da0315cabbb7"", ""bytes"": 235}"
+G04,phase7,Foreign files and missing or mismatched pinned identity,PASS,raw_results/phase7.jsonl,"""foreign snapshot, foreign WAL, wrong identity, blank mount rejected; matched volume restored"""
+G05,phase7,"One port, multiple worker counts, independent directories",PASS,raw_results/phase7.jsonl,"""3 duplicate primaries rejected, 100 of 100 reads matched"""
+G06,phase7,"Old executable to v2 conversion, pinned restart and rollback from untouched backup",PASS,raw_results/upgrade.jsonl,"{""keys"": 903, ""original_files"": {""flux.snap"": ""779bd74ca436bf3452ea7f990d1fb02c01bcfb760ffa40ad3c79ec350b82f7e6"", ""flux.wal"": ""fa61bd0c298f6e9e91fe4c71c15876456cb1c28db4bb2e9887cb7273b3cbf467""}, ""before_counter"": 42, ""after_counter"": 43, ""rollback_counter"": 42}"
+F01,quick,"Case-sensitive keys, overwrite and repeated delete/reinsert",PASS,raw_results/core.jsonl,All assertions held
+F02,quick,Empty key and value,PASS,raw_results/core.jsonl,All assertions held
+F03,quick,UTF-8 round trip,PASS,raw_results/core.jsonl,All assertions held
+F04,quick,Binary and null bytes,PASS,raw_results/core.jsonl,All assertions held
+F05,quick,Whitespace and punctuation,PASS,raw_results/core.jsonl,All assertions held
+F06,quick,Long key and value,PASS,raw_results/core.jsonl,All assertions held
+F07,quick,Signed 64-bit boundaries and rejected increments preserve data,PASS,raw_results/core.jsonl,All assertions held
+F08,quick,"Unknown, unsupported, missing and extra arguments and invalid options",PASS,raw_results/core.jsonl,All assertions held
+F09,quick,PING and INFO counters,PASS,raw_results/core.jsonl,All assertions held
+N01,quick,Exactly 1 MiB RESP frame and one byte over,PASS,raw_results/core.jsonl,1048541
+N02,quick,"Bytewise input, half-close, quoted inline and ordered mixed pipeline",PASS,raw_results/core.jsonl,All assertions held
+N03,quick,Ordinary invalid frames return protocol error then EOF,PASS,raw_results/core.jsonl,All assertions held
+N04,quick,"Paused reader, multi-megabyte writes, unrelated client progress",PASS,raw_results/core.jsonl,"{""other_ping_ms"": 0.29036100022494793}"
+N05,quick,"500 interrupted frames, descriptor reuse and cleanup",PASS,raw_results/core.jsonl,"[{""VmHWM"": 14308, ""VmRSS"": 14308, ""Threads"": 5, ""fds"": 10}, {""VmHWM"": 14308, ""VmRSS"": 14308, ""Threads"": 5, ""fds"": 10}]"
+F10,quick,"Interactive CLI quoting, nil display and quit",PASS,raw_results/core.jsonl,All assertions held
+N06,quick,MAX_CLIENTS rejection and admission after close,PASS,raw_results/core.jsonl,All assertions held
+T01,quick,"TTL sentinel values, invalid EX, large deadline",PASS,raw_results/core.jsonl,All assertions held
+T02,quick,"Deadline renewal, removal, deletion, recreation and INCR",PASS,raw_results/core.jsonl,All assertions held
+T03,quick,"2,000 simultaneous deadlines across snapshot and downtime",PASS,raw_results/core.jsonl,All assertions held
+M01,quick,"Exact budget, LRU hot key, expiry, rejection, replacement and replay",PASS,raw_results/core.jsonl,All assertions held
+M02,quick,Six allocation and release cycles of 20k keys,PASS,raw_results/core.jsonl,"[[0, ""SET"", 7946670, {""VmHWM"": 13872, ""VmRSS"": 13872, ""Threads"": 5, ""fds"": 10}], [0, ""DEL"", 0, {""VmHWM"": 13756, ""VmRSS"": 13700, ""Threads"": 5, ""fds"": 10}], [1, ""SET"", 7946670, {""VmHWM"": 14880, ""VmRSS"": 14880, ""Threads"": 5, ""fds"": 10}], [1, ""DEL"", 0, {""VmHWM"": 14824, ""VmRSS"": 14824, ""Threads"": 5, ""fds"": 10}], [2, ""SET"", 7946670, {""VmHWM"": 17632, ""VmRSS"": 17632, ""Threads"": 5, ""fds"": 10}], [2, ""DEL"", 0, {""VmHWM"": 17396, ""VmRSS"": 17204, ""Threads"": 5, ""fds"": 10}], [3, ""SET"", 7946670, {""VmHWM"": 18276, ""VmRSS"": 18276, ""Threads"": 5, ""fds"": 10}], [3, ""DEL"", 0, {""VmHWM"": 18136, ""VmRSS"": 16344, ""Threads"": 5, ""fds"": 10}], [4, ""SET"", 7946670, {""VmHWM"": 18136, ""VmRSS"": 16740, ""Threads"": 5, ""fds"": 10}], [4, ""DEL"", 0, {""VmHWM"": 18136, ""VmRSS"": 16740, ""Threads"": 5, ""fds"": 10}], [5, ""SET"", 7946670, {""VmHWM"": 20312, ""VmRSS"": 20312, ""Threads"": 5, ""fds"": 10}], [5, ""DEL"", 0, {""VmHWM"": 20052, ""VmRSS"": 19976, ""Threads"": 5, ""fds"": 10}]]"
+U01,unit,Direct component fixture / parser,PASS,raw_results/fixture.jsonl,All assertions held
+U02,unit,Direct component fixture / expiry,PASS,raw_results/fixture.jsonl,All assertions held
+U03,unit,Direct component fixture / duplicate,PASS,raw_results/fixture.jsonl,All assertions held
+U04,unit,Direct component fixture / stale,PASS,raw_results/fixture.jsonl,All assertions held
+U05,unit,Direct component fixture / partial,PASS,raw_results/fixture.jsonl,All assertions held
+D01,model,1000 deterministic model operations plus final full sweep,PASS,raw_results/model.jsonl,"{""seed"": 401, ""n"": 1000, ""remaining"": 496, ""redis"": false, ""seconds"": 0.0466}"
+D02,model,10000 deterministic model operations plus final full sweep,PASS,raw_results/model.jsonl,"{""seed"": 1229, ""n"": 10000, ""remaining"": 3532, ""redis"": false, ""seconds"": 0.098}"
+D03,model,100000 deterministic model operations plus final full sweep,PASS,raw_results/model.jsonl,"{""seed"": 90417, ""n"": 100000, ""remaining"": 6557, ""redis"": false, ""seconds"": 0.5938}"
+D04,model,1000000 deterministic model operations plus final full sweep,PASS,raw_results/model.jsonl,"{""seed"": 654321, ""n"": 1000000, ""remaining"": 6557, ""redis"": false, ""seconds"": 5.6586}"
+D05,model,100k paired RESP operations against disposable Redis with AOF,PASS,raw_results/model.jsonl,"{""seed"": 78901, ""n"": 100000, ""remaining"": 6553, ""redis"": true, ""seconds"": 0.9049}"
+C01,concurrency,"10 simultaneous clients × 1,000 INCR with ordered history",PASS,raw_results/race-release.jsonl,"{""acknowledged"": 10000, ""final"": 10000, ""max_batch_ms"": 6.929642}"
+C02,concurrency,"100 simultaneous clients × 1,000 INCR with ordered history",PASS,raw_results/race-release.jsonl,"{""acknowledged"": 100000, ""final"": 100000, ""max_batch_ms"": 66.483475}"
+C03,concurrency,"14 readers/writers with resize, TTL, snapshots and live replica",PASS,raw_results/race-release.jsonl,"{""keys"": 24001, ""evictions"": 0, ""elapsed"": [1.4, 1.401, 1.398, 1.401, 1.399, 1.42, 1.399, 1.4, 1.397, 1.397, 1.396, 1.397, 1.414, 1.223]}"
+C04,concurrency,"14 readers/writers under eviction, checkpoint and replica pressure",PASS,raw_results/race-release.jsonl,"{""keys"": 463, ""evictions"": 23539, ""elapsed"": [1.311, 1.312, 1.331, 1.326, 1.31, 1.332, 1.332, 1.332, 1.303, 1.304, 1.304, 1.304, 1.322, 1.229]}"
+C05,concurrency,SIGTERM with pending pipeline retains all observed replies,PASS,raw_results/race-release.jsonl,"{""sent"": 4000, ""acked"": 256, ""recovered"": 512}"
+P01,persistence,"always WAL, snapshot, updates, delete, kill and repeated replay",PASS,raw_results/persist.jsonl,"{""acked"": 1200, ""recovered_keys"": 900, ""wrong"": 0, ""missing"": 0, ""extra"": 0, ""ready_ms"": [14.149708993500099, 13.899312994908541, 13.230356998974457, 13.279278005938977]}"
+P02,persistence,"everysec WAL, snapshot, updates, delete, kill and repeated replay",PASS,raw_results/persist.jsonl,"{""acked"": 1200, ""recovered_keys"": 900, ""wrong"": 0, ""missing"": 0, ""extra"": 0, ""ready_ms"": [13.92549098818563, 13.089585001580417, 13.647214014781639, 13.390424981480464]}"
+P03,persistence,"os WAL, snapshot, updates, delete, kill and repeated replay",PASS,raw_results/persist.jsonl,"{""acked"": 1200, ""recovered_keys"": 900, ""wrong"": 0, ""missing"": 0, ""extra"": 0, ""ready_ms"": [13.881298975320533, 13.07811398874037, 13.230567972641438, 13.639168988447636]}"
+P04,persistence,Terminate during 10k write pipeline and verify recovered prefix,PASS,raw_results/persist.jsonl,"{""ack_observed"": 2000, ""keys"": 2091, ""unconfirmed"": 91, ""missing"": 0, ""wrong"": 0, ""ready_ms"": 13.717254012590274}"
+P10,persistence,Persistence damage or missing file / incomplete,PASS,raw_results/persist.jsonl,"{""kind"": ""incomplete"", ""acked"": 3, ""recovered"": 3, ""values"": ""[b'aa', b'bb', b'cc']"", ""original_bytes"": 236, ""after_bytes"": 236, ""ready_ms"": 14.098774990998209}"
+P11,persistence,Persistence damage or missing file / short-header,PASS,raw_results/persist.jsonl,"{""kind"": ""short-header"", ""acked"": 3, ""recovered"": 3, ""values"": ""[b'aa', b'bb', b'cc']"", ""original_bytes"": 236, ""after_bytes"": 236, ""ready_ms"": 14.450570015469566}"
+P12,persistence,Persistence damage or missing file / payload,PASS,raw_results/persist.jsonl,"""refused startup"""
+P13,persistence,Persistence damage or missing file / snap-payload,PASS,raw_results/persist.jsonl,"""refused startup"""
+P14,persistence,Persistence damage or missing file / snap-truncated,PASS,raw_results/persist.jsonl,"""refused startup"""
+P15,persistence,Persistence damage or missing file / length,PASS,raw_results/persist.jsonl,"""refused startup"""
+P16,persistence,Persistence damage or missing file / snap-missing,PASS,raw_results/persist.jsonl,"""refused startup"""
+P17,persistence,Persistence damage or missing file / wal-missing,PASS,raw_results/persist.jsonl,"""refused startup"""
+P18,persistence,Fresh-directory binary backup restore with TTL,PASS,raw_results/persist.jsonl,13.502824993338436
+P20,persistence,Startup rejection / readonly,PASS,raw_results/persist.jsonl,"""start exit 1"""
+P21,persistence,Startup rejection / file,PASS,raw_results/persist.jsonl,"""start exit 1"""
+P22,persistence,Startup rejection / lock,PASS,raw_results/persist.jsonl,"""start exit 1"""
+P23,persistence,Startup rejection / policy,PASS,raw_results/persist.jsonl,"""start exit 1"""
+P24,persistence,Startup rejection / shrink,PASS,raw_results/persist.jsonl,"""start exit 1"""
+I01,persistence,fail_write during WAL append,PASS,raw_results/faults.jsonl,"{""marker"": ""fail_write"", ""exit"": 2, ""acked_mutations"": 2, ""recovered_counter"": 42, ""ready_ms"": 14.080669992836192, ""uncertain"": 0}"
+I02,persistence,fail_sync during WAL append,PASS,raw_results/faults.jsonl,"{""marker"": ""fail_sync"", ""exit"": 2, ""acked_mutations"": 2, ""recovered_counter"": 43, ""ready_ms"": 13.206731993705034, ""uncertain"": 1}"
+I03,persistence,kill_write during WAL append,PASS,raw_results/faults.jsonl,"{""marker"": ""kill_write"", ""exit"": -9, ""acked_mutations"": 2, ""recovered_counter"": 42, ""ready_ms"": 12.814421992516145, ""uncertain"": 0}"
+I04,persistence,kill_write during checkpoint,PASS,raw_results/faults.jsonl,"{""marker"": ""kill_write"", ""exit"": -9, ""acked_mutations"": 2, ""recovered_counter"": 42, ""ready_ms"": 13.065169012406841, ""uncertain"": 0}"
+I05,persistence,kill_rotate during checkpoint,PASS,raw_results/faults.jsonl,"{""marker"": ""kill_rotate"", ""exit"": -9, ""acked_mutations"": 2, ""recovered_counter"": 42, ""ready_ms"": 13.367842009756714, ""uncertain"": 0}"
+I06,persistence,fail_rename during checkpoint,PASS,raw_results/faults.jsonl,"{""marker"": ""fail_rename"", ""exit"": 2, ""acked_mutations"": 2, ""recovered_counter"": 42, ""ready_ms"": 13.310725975316018, ""uncertain"": 0}"
+I11,persistence,interrupt_write preserves reply and durable value,PASS,raw_results/faults.jsonl,All assertions held
+I12,persistence,short_write preserves reply and durable value,PASS,raw_results/faults.jsonl,All assertions held
+I13,persistence,interrupt_send preserves reply and durable value,PASS,raw_results/faults.jsonl,All assertions held
+I14,persistence,retry_send preserves reply and durable value,PASS,raw_results/faults.jsonl,All assertions held
+I15,persistence,short_send preserves reply and durable value,PASS,raw_results/faults.jsonl,All assertions held
+I16,persistence,interrupt_recv preserves reply and durable value,PASS,raw_results/faults.jsonl,All assertions held
+I17,persistence,retry_recv preserves reply and durable value,PASS,raw_results/faults.jsonl,All assertions held
+R01,replication,"Two replicas bootstrap and match 3,000 keys",PASS,raw_results/cluster.jsonl,"{""ms"": 1.028, ""keys"": 3000, ""offset"": 3000, ""image_bytes"": 42780}"
+R02,replication,"Read-only enforcement, delete, TTL, increment and checkpoint propagation",PASS,raw_results/cluster.jsonl,"{""ms"": 0.826, ""keys"": 2899, ""offset"": 3102, ""image_bytes"": 41687}"
+R03,replication,Replica restart during writes,PASS,raw_results/cluster.jsonl,"{""ms"": 78.391, ""keys"": 2899, ""offset"": 3103, ""image_bytes"": 41690}"
+R04,replication,"Stale-read cutoff, primary restart and new epoch",PASS,raw_results/cluster.jsonl,"{""ms"": 290.622, ""keys"": 2899, ""offset"": 1, ""image_bytes"": 41691}"
+R05,replication,Slow replica isolated from healthy peer and catches up,PASS,raw_results/cluster.jsonl,"{""ms"": 1.884, ""keys"": 3000, ""offset"": 3001, ""image_bytes"": 34890}"
+R06,replication,"16,384-entry history rollover and forced full resynchronization",PASS,raw_results/cluster.jsonl,"{""ms"": 85.081, ""keys"": 3000, ""offset"": 20002, ""image_bytes"": 35390}"
+R07,replication,25 timed writes until observed at replica,PASS,raw_results/cluster.jsonl,"{""median"": 198.142, ""maximum"": 209.285}"
+R08,replication,8 MiB history rollover with 500k values,PASS,raw_results/cluster.jsonl,"{""VmHWM"": 18292, ""VmRSS"": 18292, ""Threads"": 5, ""fds"": 10}"
+R09,replication,Primary eviction wins despite different replica recency,PASS,raw_results/cluster.jsonl,All assertions held
+H01,api,"Dashboard, health, stats JSON and Prometheus fields",PASS,raw_results/http.jsonl,All assertions held
+H02,api,"Percent-encoded binary key, UTF-8 body, empty and opaque non-JSON",PASS,raw_results/http.jsonl,All assertions held
+H03,api,"HTTP errors, missing length, unknown method, malformed TTL and preserved data",PASS,raw_results/http.jsonl,All assertions held
+H04,api,"Exactly 1,000,000 combined bytes and excess Content-Length",PASS,raw_results/http.jsonl,All assertions held
+H05,api,Eight HTTP clients cross-check 120 keys over TCP,PASS,raw_results/http.jsonl,"{""VmHWM"": 26156, ""VmRSS"": 25772, ""Threads"": 1, ""fds"": 4}"
+H06,api,Unavailable database returns 503 then recovers,PASS,raw_results/http.jsonl,All assertions held
+E01,edges,Second independent primary must not share an occupied address,PASS,raw_results/edges-release.jsonl,"""second listener refused"""
+E02,edges,Twelve SIGINT save/restart cycles,PASS,raw_results/edges-release.jsonl,"[13.71, 13.66, 14.25, 13.73, 14.06, 14.77, 14.06, 14.01, 13.51, 13.05, 13.36, 13.14]"
+E03,edges,"Invalid port, bind and numeric configuration",PASS,raw_results/edges-release.jsonl,All assertions held
+E04,edges,Replica rejects reads before first heartbeat,PASS,raw_results/edges-release.jsonl,All assertions held
+E05,edges,Bad WAL header and checksum preserve original,PASS,raw_results/edges-release.jsonl,All assertions held
+E06,edges,Live TTL boundary and lazy read,PASS,raw_results/edges-release.jsonl,0.3007987519958988
+E07,edges,"15,000 repeated replacements preserve values",PASS,raw_results/edges-release.jsonl,All assertions held
+E08,edges,Disconnect during writes and verify stable replay,PASS,raw_results/edges-release.jsonl,"{""sent"": 100, ""observed_replies"": 0, ""executed"": 100}"
+L01,capacity,1000 simultaneous PING connections and cleanup,PASS,raw_results/capacity.jsonl,"[{""VmHWM"": 4288, ""VmRSS"": 4288, ""Threads"": 5, ""fds"": 10}, {""VmHWM"": 4464, ""VmRSS"": 4464, ""Threads"": 5, ""fds"": 1010}, {""VmHWM"": 4464, ""VmRSS"": 4464, ""Threads"": 5, ""fds"": 10}]"
+L02,capacity,"Four dataset sizes through one million, full WAL and snapshot comparison",PASS,raw_results/capacity.jsonl,"{""verified"": 1000000, ""peak_kb"": 276472, ""snapshot_ms"": 393.24032902368344, ""wal_ms"": 908.0772250017617}"
+V01,profile,"memcheck / 8,000 operations plus SAVE and clean shutdown",PASS,raw_results/prof.jsonl,All assertions held
+V02,profile,"callgrind / 8,000 operations plus SAVE and clean shutdown",PASS,raw_results/prof.jsonl,All assertions held
+V03,profile,"massif / 8,000 operations plus SAVE and clean shutdown",PASS,raw_results/prof.jsonl,All assertions held
+V04,profile,"dhat / 8,000 operations plus SAVE and clean shutdown",PASS,raw_results/prof.jsonl,All assertions held
+S01,endurance,"Sustained churn, TTL, eviction, idle timeout, checkpoints and replication",PASS,raw_results/soak.jsonl,"{""reference_checks"": 180, ""max_visibility_ms"": 208.415, ""elapsed"": 1800.0112788330007, ""operations"": 1791200, ""idle_close_s"": 300.4585208139906, ""rate"": 995.1048757657156, ""final"": {""role"": ""primary"", ""db_id"": ""a63ada39-3eb4-4dc4-9787-b97cabe87242"", ""keys"": 3119, ""bytes"": 1036497, ""limit"": 1048576, ""commands"": 1, ""hits"": 1, ""misses"": 0, ""evictions"": 0, ""offset"": 0, ""lag_ops"": 0, ""heartbeat_ms"": -1, ""clients"": 1, ""accepted_total"": 3, ""rejected_total"": 0, ""timeouts_total"": 0, ""workers_busy"": 1, ""pending_clients"": 0, ""success_total"": 2, ""failed_total"": 0, ""get_total"": 1, ""set_total"": 0, ""expired_total"": 27, ""wal_written_bytes_total"": 0, ""sync_us_total"": 0, ""sync_total"": 0, ""sync_failures_total"": 0, ""snapshot_us"": 0, ""snapshots_total"": 0, ""snapshot_failures_total"": 0, ""recovery_us"": 2519, ""uptime_seconds"": 0, ""disk_available_bytes"": 23255736320, ""disk_capacity_bytes"": 153681051648, ""wal_bytes"": 0, ""snap_bytes"": 282504, ""rss_bytes"": 5443584, ""latency_1"": 1, ""latency_5"": 2, ""latency_10"": 2, ""latency_25"": 2, ""latency_50"": 2, ""latency_100"": 2, ""latency_250"": 2, ""latency_500"": 2, ""latency_1000"": 2, ""latency_5000"": 2, ""latency_50000"": 2, ""latency_inf"": 2, ""latency_sum_us"": 4, ""version"": ""0.8.0""}}"
+B01,builds,release clean build and expanded CTest suite,PASS,raw_results/build-release.log,100% tests passed
+B02,builds,debug clean build and expanded CTest suite,PASS,raw_results/build-debug.log,100% tests passed
+B03,builds,clang clean build and expanded CTest suite,PASS,raw_results/build-clang.log,100% tests passed
+B04,builds,tsan clean build and expanded CTest suite,PASS,raw_results/build-tsan.log,100% tests passed
+B05,builds,asan clean build and expanded CTest suite,PASS,raw_results/build-asan.log,100% tests passed
+B06,builds,cov clean build and expanded CTest suite,PASS,raw_results/build-cov.log,100% tests passed
+B07,builds,strict clean build with optional targets off,PASS,raw_results/build-strict.log,Built target fluxdb
+Z01,sanitizers,tsan concurrency suite,PASS,raw_results/race-tsan-server.log,5 scenario executions
+Z02,sanitizers,tsan2 concurrency suite,PASS,raw_results/race-tsan2-server.log,5 scenario executions
+Z03,sanitizers,asan concurrency suite,PASS,raw_results/race-asan-server.log,5 scenario executions
+B08,fresh,"Fresh copy, installation and 10,000 idle connection check",PASS,raw_results/fresh.log,10000 idle sockets verified
+UI01,unit,"Dashboard script rates, offline, pause and resume",PASS,raw_results/dashboard.log,PASS rates
+V05,static,Memcheck existing unit tests,PASS,raw_results/valgrind-unit.log,ERROR SUMMARY: 0 errors
+K01,docker,"Container build, health, restart, backup, restore and volume recreation",PASS,raw_results/docker.log,CONTAINER_CHECKS_PASSED
+K02,profile,"16k SET timing wrappers for mutex, write and sync",PASS,raw_results/locks-server.log,"{""mutex"": [32006, 32066, 32035, 33570], ""write"": [16002, 16002, 16002, 16002], ""fdatasync"": [2, 2, 16002, 16002]}"
+Y01,limits,inactive,PASS,raw_results/limits.jsonl,"{""fds"": 10, ""timeouts"": 1}"
+Y02,limits,badmeta,PASS,raw_results/limits.jsonl,null
+Y03,limits,limited,PASS,raw_results/limits.jsonl,null
+Y04,limits,storage,PASS,raw_results/limits.jsonl,"{""torn_prefixes"": 81}"
+K03,compose,CONTAINER_OFFLINE_BACKUP_PASS,PASS,raw_results/docker.log,CONTAINER_OFFLINE_BACKUP_PASS
+K04,compose,GRAFANA_HEALTH_AND_SCRAPE_PASS,PASS,raw_results/docker.log,GRAFANA_HEALTH_AND_SCRAPE_PASS
+J01,playground,verified TLS,PASS,raw_results/demo.log,PASS verified TLS
+J02,playground,application quota,PASS,raw_results/demo.log,PASS application quota
+J03,playground,independent session value expired,PASS,raw_results/demo.log,PASS independent session value expired
+J04,ci,"Local workflow, format and shell checks",PASS,raw_results/ci-check.log,LOCAL_CI_PASS
+S02,endurance,Corrected parent exit,PASS,raw_results/parent.log,parent_exit=0
+W01,benchmarks,clients response integrity,PASS,raw_results/bench.jsonl,"27 of 27 trials, 0 errors and timeouts"
+W02,benchmarks,workload response integrity,PASS,raw_results/bench.jsonl,"22 of 22 trials, 0 errors and timeouts"
+W03,benchmarks,payload response integrity,PASS,raw_results/bench.jsonl,"7 of 7 trials, 0 errors and timeouts"
+W04,benchmarks,dataset response integrity,PASS,raw_results/bench.jsonl,"3 of 3 trials, 0 errors and timeouts"
+W05,benchmarks,workers response integrity,PASS,raw_results/bench.jsonl,"20 of 20 trials, 0 errors and timeouts"
+W06,benchmarks,policy response integrity,PASS,raw_results/bench.jsonl,"15 of 15 trials, 0 errors and timeouts"
+W07,benchmarks,paired response integrity,PASS,raw_results/bench.jsonl,"15 of 15 trials, 0 errors and timeouts"
+W08,benchmarks,gateway response integrity,PASS,raw_results/bench.jsonl,"10 of 10 trials, 0 errors and timeouts"
+W09,benchmarks,pipeline response integrity,PASS,raw_results/bench.jsonl,"15 of 15 trials, 0 errors and timeouts"
+W10,benchmarks,paced response integrity,PASS,raw_results/bench.jsonl,"25 of 25 trials, 0 errors and timeouts"
+W11,benchmarks,p7rate response integrity,PASS,raw_results/bench.jsonl,"25 of 25 trials, 0 errors and timeouts"
+W12,benchmarks,p8rate response integrity,PASS,raw_results/bench.jsonl,"25 of 25 trials, 0 errors and timeouts"
+W13,benchmarks,p7pipe response integrity,PASS,raw_results/bench.jsonl,"15 of 15 trials, 0 errors and timeouts"
+W14,benchmarks,p8pipe response integrity,PASS,raw_results/bench.jsonl,"15 of 15 trials, 0 errors and timeouts"
+W15,benchmarks,p7active response integrity,PASS,raw_results/bench.jsonl,"5 of 5 trials, 0 errors and timeouts"
+W16,benchmarks,p8active response integrity,PASS,raw_results/bench.jsonl,"5 of 5 trials, 0 errors and timeouts"
+W17,benchmarks,p7pair response integrity,PASS,raw_results/bench.jsonl,"10 of 10 trials, 0 errors and timeouts"
+W18,benchmarks,p8pair response integrity,PASS,raw_results/bench.jsonl,"10 of 10 trials, 0 errors and timeouts"
+W19,benchmarks,p7sync response integrity,PASS,raw_results/bench.jsonl,"10 of 10 trials, 0 errors and timeouts"
+W20,benchmarks,p8sync response integrity,PASS,raw_results/bench.jsonl,"10 of 10 trials, 0 errors and timeouts"
+W21,benchmarks,p7http response integrity,PASS,raw_results/bench.jsonl,"5 of 5 trials, 0 errors and timeouts"
+W22,benchmarks,p8http response integrity,PASS,raw_results/bench.jsonl,"5 of 5 trials, 0 errors and timeouts"
+W23,benchmarks,p8off response integrity,PASS,raw_results/bench.jsonl,"5 of 5 trials, 0 errors and timeouts"
+W24,benchmarks,p8auth response integrity,PASS,raw_results/bench.jsonl,"5 of 5 trials, 0 errors and timeouts"
+W25,benchmarks,minimal response integrity,PASS,raw_results/bench.jsonl,"5 of 5 trials, 0 errors and timeouts"
+W26,benchmarks,hist response integrity,PASS,raw_results/bench.jsonl,"5 of 5 trials, 0 errors and timeouts"
+W27,benchmarks,scraped response integrity,PASS,raw_results/bench.jsonl,"5 of 5 trials, 0 errors and timeouts"
+X01,scope,perf hardware sampling,BLOCKED,raw_results/host.log,Kernel perf_event_paranoid=4. Used Valgrind instrumentation instead.
+X02,scope,6-hour and 24-hour endurance,SKIPPED,raw_results/source.sha256,Optional runs beyond the requested minimum.
+X03,scope,Machine power interruption,SKIPPED,raw_results/source.sha256,Process kills and syscall injection only. No host shutdown.
+X04,scope,"DECR, EXPIRE, PERSIST, MGET, MSET, KEYS and BGSAVE semantics",NOT APPLICABLE,raw_results/source.sha256,Unsupported commands. Rejection checked in F08.
+X05,scope,"LFU, disabled WAL and standalone compaction",NOT APPLICABLE,raw_results/source.sha256,"Only LRU, persistent WAL and checkpoint rotation exist."
+X06,scope,Gateway JSON schema and pagination,NOT APPLICABLE,raw_results/source.sha256,Absent from the HTTP interface.
+X07,scope,"Election, promotion and quorum",NOT APPLICABLE,raw_results/source.sha256,Absent from this implementation.

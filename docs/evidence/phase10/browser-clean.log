@@ -1,0 +1,12 @@
+158.0.8127.107
+PASS independent cookie isolation, tutorial, history, autocomplete, copy and examples
+PASS CRUD, TTL, validation, escaped value, pagination, shard mapping, service refresh
+PASS reset isolation, quota
+PASS simulations and ten chart configurations with archive download
+PASS 8 routes 1440 900
+PASS 8 routes 1920 1080
+PASS 8 routes 1280 720
+PASS 8 routes 768 1024
+PASS 8 routes 390 844
+PASS loading state, page reload, INCR expiry on create, populated mobile table and automatic activity check
+PASS mobile menu, images, overflow and axe. Expected HTTP errors 4 unexpected 0
