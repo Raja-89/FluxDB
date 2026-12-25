@@ -95,7 +95,7 @@ function home() {
 <img class="art" src="/assets/stack.svg" width="600" alt="Exploded drawing of the input, memory and write-ahead log layers"></section>
 <section class="stats"><div class="between"><span class="label">Local benchmarks · Phase 8</span><a href="#benchmarks">Explore results ↗</a></div><div class="numbers">${metric("793,895", "cmd/s", "Short pipeline · depth 32") + metric("90,000", "ops/s", "Five 60-second trials") + metric("157", "µs", "Median trial p99 at 90k/s") + metric("1M", "keys", "Verified after restore")}</div></section>
 <section class="section split"><div><div class="eyebrow">Live playground</div><h2>Run a real command.</h2><p>Start with PING or store a value. Each key belongs to your session and expires within two minutes.</p><a href="#play" class="textlink">Open the full workspace →</a></div>${terminal(true)}</section>
-<section class="section split"><div><div class="eyebrow">Under the hood</div><h2>From socket to disk.</h2><p>Follow a request through the server or replay recovery in a safe simulation.</p><a href="#docs" class="btn pad">Documentation ↗</a></div>
+<section class="section split"><div><div class="eyebrow">Under the hood</div><h2>From socket to disk.</h2><p>Follow a request through the server or replay recovery in a safe simulation.</p><a href="#docs" class="btn pad">Documentation ↗</a> <a class="btn pad" href="/agents/">Agent memory lab ↗</a></div>
 <div class="features">${[
     [
       "One listener, multiple workers",

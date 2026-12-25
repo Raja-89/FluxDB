@@ -142,24 +142,78 @@ ASSETS = {"/assets/"+p.name:p for p in Path(__file__).with_name("assets").iterdi
           if p.suffix in {".js",".css",".svg",".woff2",".json"} and p.is_file() and not p.is_symlink()}
 
 
+# Only packaged browser files are public. Never resolve a request against the filesystem.
+AGENT_DIR = Path(__file__).with_name("agents")
+AGENT_FILES = {
+    "/agents/" + p.relative_to(AGENT_DIR).as_posix(): p
+    for p in AGENT_DIR.rglob("*")
+    if p.suffix in {".html", ".json", ".css", ".mjs", ".js"}
+    and p.is_file() and not p.is_symlink()
+}
+AGENT_CSP = ("default-src 'none'; script-src 'self'; worker-src 'self'; "
+             "connect-src 'self' https://api.otari.ai https://eu.api.otari.ai https://openrouter.ai "
+             "https://api.openai.com https://generativelanguage.googleapis.com https://api.groq.com "
+             "https://api.anthropic.com; "
+             "style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; "
+             "base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
+
+
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, *_):
         pass
 
-    def reply(self, code, message, token=None):
+    def reply(self, code, message, token=None, agent=False):
         body = PAGE if token else json.dumps(message).encode()
+        if agent:
+            body = AGENT_FILES["/agents/index.html"].read_bytes()
         self.send_response(code)
         self.send_header("Content-Type", "text/html; charset=utf-8" if token else "application/json")
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
-        self.send_header("Content-Security-Policy", "default-src 'none'; connect-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self'; frame-ancestors 'none'; base-uri 'none'")
+        self.send_header("Content-Security-Policy", AGENT_CSP if agent else "default-src 'none'; connect-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self'; frame-ancestors 'none'; base-uri 'none'")
         if token:
             self.send_header("Set-Cookie", f"flux={token}; Max-Age=600; Path=/; Secure; HttpOnly; SameSite=Strict")
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
         self.wfile.write(body)
 
+    def read_checkpoint(self):
+        # A read-only URL so browsers and agent clients can distinguish reads from writes.
+        if self.headers.get("X-Flux-Demo") != "1":
+            return self.reply(403, "Use the demo page")
+        _, state = session(self.headers.get("Cookie", ""), False)
+        if not state:
+            return self.reply(429, "Session expired or quota reached")
+        with state.lock:
+            key = "agent.checkpoint"
+            try:
+                value = execute(state, ["GET", key])
+            except (OSError, ValueError, http.client.HTTPException):
+                return self.reply(503, "Database unavailable")
+            rows = [row for row in snapshot(state)["rows"] if row["key"] == key]
+            return self.reply(200, dict(result=value, rows=rows, remaining=state.left))
+
     def do_GET(self):
+        if self.path == "/agents/checkpoint":
+            return self.read_checkpoint()
+        path = self.path.partition("?")[0]
+        agent = path in ("/agents/", "/agents/index.html")
+        if not agent and path in AGENT_FILES:
+            asset = AGENT_FILES[path]
+            body = asset.read_bytes()
+            self.send_response(200)
+            mime = {".js": "text/javascript", ".mjs": "text/javascript",
+                    ".json": "application/json", ".css": "text/css", ".html": "text/html"}
+            self.send_header("Content-Type", mime[asset.suffix] + "; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("Cache-Control", "no-cache")
+            if asset.suffix == ".json":
+                self.send_header("Access-Control-Allow-Origin", "*")
+            if asset.suffix == ".html":
+                self.send_header("Content-Security-Policy", "default-src 'none'; script-src 'self'; connect-src 'self'")
+            self.end_headers()
+            return self.wfile.write(body)
         if self.path in ASSETS:
             asset = ASSETS[self.path]
             body = asset.read_bytes()
@@ -170,12 +224,12 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Cache-Control", "no-cache")
             self.end_headers()
             return self.wfile.write(body)
-        if self.path != "/":
+        if self.path != "/" and not agent:
             return self.reply(404, "Unknown route")
         sid, state = session(self.headers.get("Cookie", ""), True)
         if not sid:
             return self.reply(429, "Demo at capacity. Try later.")
-        self.reply(200, None, sid)
+        self.reply(200, None, sid, agent)
 
     def do_POST(self):
         if self.path != "/play" or self.headers.get("X-Flux-Demo") != "1":

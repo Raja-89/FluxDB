@@ -16,6 +16,10 @@
 
 No hosted demo is advertised. The [verified CI run](https://github.com/Raja-89/FluxDB/actions/runs/51662231502) covered seven jobs on commit 2735bc6. The database is intended for private demonstrations with synthetic data.
 
+## Agent memory lab
+
+Open **/agents/** on the playground host to save an expiring task, reload and ask a second browser agent to resume it. Direct storage controls need no key. Chat uses a visitor-selected model provider. See the [handoff demo and verification guide](docs/AGENT_MEMORY.md).
+
 ## Try the playground
 
 From a fresh checkout on Linux with Docker Engine, Compose 2.24.4+, OpenSSL and Python 3.10+:

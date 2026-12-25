@@ -1,0 +1,10 @@
+{
+  "networks": [
+    {
+      "name": "flux_memory"
+    }
+  ],
+  "actions": {
+    "version": 1
+  }
+}

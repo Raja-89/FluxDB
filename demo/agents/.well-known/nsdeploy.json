@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "flux_memory",
+      "front_man": "coordinator",
+      "aliases": [
+        "flux_memory",
+        "coordinator"
+      ],
+      "url": "flux_memory"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

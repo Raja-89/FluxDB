@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Memory Lab · FluxDB</title>
+<link rel="icon" href="/assets/logo.svg">
+<link rel="agent-manifest" href="./agent-manifest.json">
+<link rel="stylesheet" href="./lab.css">
+<script type="module" src="./lab.js"></script>
+</head>
+<body>
+<header><a href="/"><img src="/assets/logo.svg" width="30" alt="">FluxDB</a><a href="/#keys">Key explorer ↗</a></header>
+<main>
+<div class="label">Agent memory lab</div>
+<h1>Pick up where you left off.</h1>
+<p>Save a task, reload this page, then ask the reviewer to resume it. The agents share one temporary FluxDB key. You can test the storage directly without a model.</p>
+<section class="grid" aria-label="Checkpoint controls">
+<form id="checkpoint">
+<label for="task">Task for the next agent</label>
+<input id="task" required maxlength="96" value="Verify that a counter survives a database restart">
+<div class="buttons"><label for="ttl">TTL (s)</label><input type="number" id="ttl" min="1" max="120" required value="90">
+<button>Save task</button><button type="button" id="read">Read back</button></div>
+<small>Saving replaces this session’s checkpoint. Use synthetic data only.</small>
+</form>
+<article><div class="row"><code>agent.checkpoint</code><strong id="clock">—</strong></div>
+<progress id="life" max="120" value="0" aria-label="Time remaining"></progress>
+<div id="value">Read back to check for a saved task.</div>
+<small id="status" role="status">Shared with your playground session · 40 requests per 10 minutes</small></article>
+</section>
+<section class="assistant" aria-label="Browser agent network">
+<div class="row"><h2>Agent handoff</h2><a href="./agent-manifest.json">Manifest ↗</a></div>
+<p>Try “Resume my checkpoint and suggest one test.” The coordinator delegates to a read-only reviewer. You approve each chat write.</p>
+<p class="note">Chat sends messages and checkpoint results to your selected provider. Use a limited key in this tab. Provider fees may apply. Use a listed provider. Custom hosts are blocked.</p>
+<div id="boot" role="status">Loading browser agents…</div>
+<div id="agent-app"><div data-ns-slot="header"></div>
+<div class="assistant-panels"><div data-ns-slot="chat"></div><div data-ns-slot="agents"></div></div>
+<div data-ns-slot="settings"></div></div>
+</section>
+</main></body></html>
