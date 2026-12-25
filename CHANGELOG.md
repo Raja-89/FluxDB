@@ -1,5 +1,13 @@
 # Change log
 
+## Unreleased · proposed 0.9.0
+
+- Added a session-scoped HTTPS terminal, key explorer, actual shard placement, client telemetry and browser-only teaching simulations.
+- Added an archived measurement explorer and Chrome accessibility and isolation tests. The private demo primary opts into bounded increment and shard inspection.
+- Added lite and full Compose profiles, identity pinning, stopped backups, fresh-volume restore, release rollback and graceful adapter shutdown.
+- Corrected the pinned formatter invocation in CI. Added evidence verification, architecture notes, benchmark methods and engineering case studies.
+- The executable still identifies as 0.8.0, with FluxDB2 storage and replication V2. No 0.9.0 tag has been created.
+
 ## 0.8.0 · 25 December 2026
 
 - Preserved the verified Phase 7 source as a local Git baseline. Added bounded configuration, explicit private binding opt-in, protected HTTP roles and a compatibility mode.
