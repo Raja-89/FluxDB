@@ -1,51 +1,86 @@
 <p align="center"><img src="demo/assets/logo.svg" width="62" alt=""></p>
 <h1 align="center">FluxDB</h1>
-<p align="center">A C++20 in-memory key-value database for Linux with a checksummed write-ahead log, snapshots and an asynchronous read-only replica.</p>
+<p align="center">An in-memory key-value database written in C++20 for Linux.<br>Explore sharding, persistence and recovery from a browser terminal.</p>
 <p align="center"><a href="https://github.com/Raja-89/FluxDB/actions/workflows/test.yml"><img src="https://github.com/Raja-89/FluxDB/actions/workflows/test.yml/badge.svg?branch=main" alt="FluxDB verification on main"></a></p>
-<p align="center"><a href="#try-the-playground">Run locally</a> · <a href="ARCHITECTURE.md">Architecture</a> · <a href="BENCHMARKS.md">Benchmarks</a> · <a href="ENGINEERING_CASE_STUDIES.md">Engineering decisions</a> · <a href="LIMITATIONS.md">Limits</a></p>
+<p align="center">
+  <a href="https://raja-fluxdb.duckdns.org/#play"><strong>Open live terminal</strong></a> ·
+  <a href="https://raja-fluxdb.duckdns.org/#docs">Documentation</a> ·
+  <a href="https://raja-fluxdb.duckdns.org/#benchmarks">Benchmarks</a> ·
+  <a href="https://raja-fluxdb.duckdns.org/agents/">Memory Lab</a> ·
+  <a href="#try-the-playground">Run locally</a>
+</p>
 
-![FluxDB playground with a completed live counter tutorial](docs/images/terminal.png)
+[![FluxDB homepage with a connected terminal and local benchmark results](docs/images/overview-1440.png)](https://raja-fluxdb.duckdns.org/)
 
-**One primary, 16 in-process shards by default.** Each connection stays with one epoll worker. Writes to different shards can prepare in parallel, then pass through one ordered journal. The [recovery case study](ENGINEERING_CASE_STUDIES.md#7-when-a-length-field-lost-acknowledged-writes) explains why a damaged length field once put later writes at risk.
+## Try a counter in your browser
 
-**Historical Linux loopback results** · [Method and raw trials](BENCHMARKS.md)
+Open the [live terminal](https://raja-fluxdb.duckdns.org/#play) and run each line separately. No installation or API key is required.
 
-- **90,000 operations/s offered** passed five separate one-minute trials at 80% reads. Median trial P99 was **157 µs** and P99.9 was **11.745 ms**. One trial at 70k missed the gate.
-- **793,895 commands/s** was the median of five two-second runs with 32 commands per pipeline. This is a separate throughput test.
-- **1 million keys** were read back after both WAL and snapshot recovery in the capacity study.
+```text
+PING
+SET visits 0 EX 60
+INCR visits
+GET visits
+TTL visits
+```
 
-No hosted demo is advertised. The [verified CI run](https://github.com/Raja-89/FluxDB/actions/runs/51662231502) covered seven jobs on commit 2735bc6. The database is intended for private demonstrations with synthetic data.
+Expect `PONG`, `OK`, `1`, then `"1"`. The last command shows how many seconds remain. Incrementing the counter preserves its original deadline. After expiry, `GET visits` returns `(nil)` and `TTL visits` returns `-2`.
+
+- Open [Key explorer](https://raja-fluxdb.duckdns.org/#keys) to edit the value or watch its lifetime count down. [Shards](https://raja-fluxdb.duckdns.org/#shards) shows where the primary placed the key.
+- Use ↑ and ↓ for history, Tab to complete a command or key, and Ctrl+L to clear the transcript. Type `HELP` or open the [command reference](https://raja-fluxdb.duckdns.org/#docs?topic=1). **Try** loads an example into the terminal. Press Enter to run it.
+- Check [Activity](https://raja-fluxdb.duckdns.org/#activity) for round-trip times from your browser, including HTTPS and gateway overhead.
+
+> **Public demo limits** — Use synthetic data only. Each 10-minute session allows 40 requests, 12 active keys and 128 UTF-8 bytes per value. Keys expire within 120 seconds. Refreshes consume quota. Reset clears the session without renewing the quota.
+
+<details>
+<summary>View the terminal, shard explorer and mobile layout</summary>
+
+![Terminal after the guided counter tutorial](docs/images/terminal.png)
+![Session keys distributed across sixteen shards](docs/images/shards.png)
+<img src="docs/images/home-390.png" width="310" alt="Mobile layout with the live terminal">
+
+</details>
+
+## How FluxDB stores data
+
+A single primary partitions keys across 16 in-process shards by default. Each connection stays with one epoll worker. Writes to different shards can prepare in parallel before entering an ordered, checksummed write-ahead log (WAL). Snapshots shorten recovery, and an optional read-only replica pulls changes asynchronously.
+
+Explore the [interactive architecture guide](https://raja-fluxdb.duckdns.org/#architecture) for simulations of a write, crash recovery and replica lag. The [recovery case study](ENGINEERING_CASE_STUDIES.md#7-when-a-length-field-lost-acknowledged-writes) explains how a damaged record length once put acknowledged writes at risk.
+
+FluxDB implements a subset of Redis-style commands. Native connections require a trusted network. Replicas can lag, checkpoints can pause requests and failover is manual. Review the [operational limits](LIMITATIONS.md) before choosing a workload.
+
+## Benchmarks
+
+The [benchmark explorer](https://raja-fluxdb.duckdns.org/#benchmarks) displays archived Linux loopback tests. These figures describe the local test machine. The AWS demo has its own network path, resource limits and quotas.
+
+| Experiment | Measured result | How to read it |
+| --- | --- | --- |
+| Batched commands | **793,895 commands/s** | Median of five two-second runs with eight clients and 32 commands per pipeline. |
+| Scheduled traffic | **90,000 ops/s offered** | All five one-minute runs met the throughput and latency thresholds with 80% reads. One run at 70,000 ops/s missed the threshold. |
+| Response times at 90,000 ops/s | **P99 157 µs** · **P99.9 11.745 ms** | Median trial percentiles. The slowest requests took considerably longer than the P99 suggests. |
+| Restart with 1 million keys | **927 ms from WAL** · **539 ms from snapshot** | Median time to a successful PING. Every value was verified after each recovery path. |
+
+**Strict writes against Redis.** A separate [five-pair comparison](demo/assets/strict.json) used an experimental FluxDB sequencer, outside the engine shipped on `main`. With 16 clients issuing one 64-byte SET at a time and both engines waiting for disk sync, median throughput was **10,472 writes/s for FluxDB** and **14,371 for Redis 8.12.2**. Each run lasted 30 seconds. This workload measures durable writes, while the batched test above uses periodic sync.
+
+[Benchmark methodology](BENCHMARKS.md) · [324 archived trials](docs/evidence/phase8/BENCHMARK_RESULTS.csv) · [Reproduction steps](BENCHMARKS.md#reproduce)
 
 ## Agent memory lab
 
-Open **/agents/** on the playground host to save an expiring task, reload and ask a second browser agent to resume it. Direct storage controls need no key. Chat uses a visitor-selected model provider. See the [handoff demo and verification guide](docs/AGENT_MEMORY.md).
+Open the [Memory Lab](https://raja-fluxdb.duckdns.org/agents/), save a short test task, reload the page and select **Read back** before it expires. The checkpoint shares the playground session. Direct storage controls work without a model key.
+
+Optional chat sends messages and checkpoint results to your selected model provider. Provider fees may apply. Review proposed writes before approving them. See the [handoff and privacy guide](docs/AGENT_MEMORY.md).
 
 ## Try the playground
 
-From a fresh checkout on Linux with Docker Engine, Compose 2.24.4+, OpenSSL and Python 3.10+:
+From the repository root on Linux, install Docker Engine, Docker Compose 2.24.4+, OpenSSL and Python 3.10+. Then start the local HTTPS demo.
 
 ```sh
 bash scripts/playground.sh up
 ```
 
-Compare the printed SHA-256 fingerprint with the self-signed certificate before opening [the local playground](https://127.0.0.1:8443). Choose **Playground**, run the tutorial, then open **Key explorer** and **Shards**. The primary reports the shard for each session-prefixed key. Activity measures browser round trips. Benchmarks use archived data. Recovery and replication animations are educational simulations.
+Compare the printed SHA-256 fingerprint with the self-signed certificate before opening the [local terminal](https://127.0.0.1:8443/#play). Run the counter example above or follow the built-in tutorial.
 
-```text
-SET username Raja
-GET username
-SET counter 0 EX 60
-INCR counter
-TTL counter
-```
-
-Stop with `bash scripts/playground.sh down`. The helper preserves its volume. The [demo guide](docs/phase9/DEMO_GUIDE.md) covers certificates, quotas and alternatives.
-
-<details><summary>More screenshots from the local HTTPS build</summary>
-
-![Session keys distributed across sixteen shards](docs/images/shards.png)
-<img src="docs/images/home-390.png" width="310" alt="Mobile view of the project overview">
-
-</details>
+Stop the demo with `bash scripts/playground.sh down`. The helper preserves its volume. The [demo guide](docs/phase9/DEMO_GUIDE.md) covers certificates, quotas and alternatives.
 
 ## Inside one request
 
@@ -75,11 +110,12 @@ Install a C++20 compiler, CMake 3.16+, Python 3.10+ and Linux development header
 ```sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build -j2
-ctest --test-dir build --output-on-failure
-DATA_DIR="$(mktemp -d)" ./build/fluxdb
+(cd build && ctest --output-on-failure)
+export DATA_DIR="$(mktemp -d)"
+BIND=127.0.0.1 ./build/fluxdb
 ```
 
-In a second terminal run `python3 flux.py PING` or start the interactive client with `python3 flux.py`. The native port defaults to loopback 6380. Keep it private.
+In a second terminal run `python3 flux.py PING` or start the interactive client with `python3 flux.py`. The native port defaults to loopback 6380. Keep it private. To test recovery, stop the server with Ctrl+C and start it again from the same shell with the same `DATA_DIR`.
 
 - **Strings** — `SET key value [EX seconds]` replaces the value and deadline. `GET key` returns a bulk string or nil. `DEL key` and `EXISTS key` return 0 or 1.
 - **Counters and time** — `INCR key` increments a signed 64-bit integer and preserves an existing TTL. `TTL key` returns whole seconds, −1 for persistent and −2 for missing. Standalone EXPIRE is unsupported.
@@ -103,13 +139,15 @@ auth write | curl -fsS -H @- -X DELETE "$base/v1/keys/planet"
 docker compose -p fluxoperator down
 ```
 
-Use a free port or set WEB_PORT and adjust the URL. GET /health reports liveness and /ready checks primary readiness in authenticated mode. Metrics require a read credential. The demo proxy exposes neither endpoint.
+If port 8080 is busy, export `WEB_PORT` before starting Compose and adjust the URL. GET /health reports liveness and /ready checks primary readiness in authenticated mode. Metrics require a read credential. The demo proxy exposes neither endpoint.
 
 ## Configuration and verification
 
 Native defaults are 4 WORKERS, 16 SHARDS, MAX_BYTES=67108864, SYNC=everysec and SNAPSHOT_SEC=300. MAX_BYTES is a logical budget divided between shards. DATA_DIR selects storage. Pin EXPECTED_DB_ID on subsequent starts. [All settings and permissions](docs/SECURITY_CONFIGURATION.md) · [Docker profiles](DEPLOYMENT.md).
 
-Run `python3 scripts/verify-evidence.py` to recompute archived headlines offline. Use [the benchmark recipe](BENCHMARKS.md#reproduce) for fresh measurements and [the test guide](TESTING.md) for sanitizers, HTTPS and recovery.
+[GitHub Actions](https://github.com/Raja-89/FluxDB/actions/workflows/test.yml) runs seven checks covering GCC release and debug builds, Clang, ASan/UBSan, TSan, static analysis and Docker Compose.
+
+Run `python3 scripts/verify-evidence.py` to recompute the Phase 8 results offline. Use [the benchmark recipe](BENCHMARKS.md#reproduce) for fresh measurements and [the test guide](TESTING.md) for sanitizers, HTTPS and recovery.
 
 ## Scope and next work
 
