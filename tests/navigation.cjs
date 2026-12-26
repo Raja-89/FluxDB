@@ -35,21 +35,36 @@ assert.match(base, /^https:\/\/127\.0\.0\.1:\d+$/);
     ]) {
       const visit = async () => {
         await p.evaluate((h) => (location.hash = h), section);
-        await p.waitForFunction((h) => route === h, section);
+        await p.waitForFunction(
+          (h) =>
+            route === h &&
+            location.hash === "#" + h &&
+            (h !== "docs" ||
+              document.querySelector('[data-topic="0"][aria-current]')),
+          section,
+        );
       };
       await visit();
       const links = p.locator('a[href^="#"]:not(.skip)');
       const count = await links.count();
       for (let i = 0; i < count; i++) {
         await visit();
-        const target = (await links.nth(i).getAttribute("href"))
-          .slice(1)
-          .split("?")[0];
+        const target = await links.nth(i).getAttribute("href");
         await links.nth(i).click();
-        await p.waitForFunction(
-          (h) => route === h && document.querySelector("main h1"),
-          target,
-        );
+        await p.waitForFunction((hash) => {
+          const [name, query] = hash.slice(1).split("?");
+          if (
+            location.hash !== hash ||
+            route !== name ||
+            !document.querySelector("main h1")
+          )
+            return false;
+          const topic = new URLSearchParams(query).get("topic") || "0";
+          return (
+            name !== "docs" ||
+            document.querySelector('[data-topic="' + topic + '"][aria-current]')
+          );
+        }, target);
       }
       console.log("PASS", section, count, "links");
     }
