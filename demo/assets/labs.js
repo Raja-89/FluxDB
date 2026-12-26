@@ -239,12 +239,22 @@ const charts = [
   "Transport",
   "Replica overhead",
   "Replica visibility",
+  "Strict writes · Redis comparison",
 ];
 function benchmarks() {
-  return `<div class="wrap page">${heading("Historical · Phase 8", "Local benchmarks", "324 trials · 328.9 million successful operations across configurations. All results were collected locally.")}
-<section class="panel"><div class="between"><select id="chart" aria-label="Workload">${charts.map((s, i) => `<option value="${i}">${s}</option>`).join("")}</select><select id="measure" aria-label="Measurement">${["Throughput", "P50", "P95", "P99", "P99.9"].map((s, i) => `<option value="${i}">${s}</option>`).join("")}</select></div>
+  return `<div class="wrap page">${heading("Performance lab", "Benchmarks", "Explore 324 archived trials or compare strict writes with Redis. These tests ran on a local machine. Your browser session uses a different network path.")}
+<div class="presets">${[
+    [0, "Batching"],
+    [2, "Tail latency"],
+    [5, "Recovery"],
+    [6, "Memory"],
+    [10, "FluxDB vs Redis"],
+  ]
+    .map(([i, label]) => `<button data-preset="${i}">${label}</button>`)
+    .join("")}</div>
+<section class="panel bench"><div class="between"><label>Workload<select id="chart" aria-label="Workload">${charts.map((s, i) => `<option value="${i}">${s}</option>`).join("")}</select></label><label id="measureLabel">Metric<select id="measure" aria-label="Measurement">${["Throughput", "P50", "P95", "P99", "P99.9"].map((s, i) => `<option value="${i}">${s}</option>`).join("")}</select></label></div>
 <div id="results" aria-live="polite">Loading archived trials…</div></section>
-<div class="between pad"><a class="btn" href="/assets/bench.json" download>Download measurements ↓</a><a class="textlink" href="#docs">Methodology ↗</a></div>
+<div class="between pad"><a class="btn" href="/assets/bench.json" download>Download archive ↓</a><a class="textlink" href="#docs?topic=6">Methodology ↗</a></div>
 <div class="section split"><h2>Reading the results</h2><div class="stack"><p>Linux loopback · AMD Ryzen 7 7435HS · GCC Release. Scheduled tests shared CPUs 12–15. Paired short runs used CPUs 6–11. These measurements describe different workloads and give no cloud guarantee.</p>
 <p>At 90k/s, all five minutes passed the gate. Median trial P99 was 157 µs, but P99.9 reached a median of 11,745 µs. One trial each at 70k and 100k missed the 5 ms P99 gate. Worst P99 at 100k reached 215.227 ms.</p>
 <p>One-million-key snapshot startup took 26.3% longer than the Phase 7 rerun. Always-sync SET throughput fell 7.3%. Recovery includes validation and rebuilding indexes. Per-write sync waits on storage. The comparisons do not isolate a single cause.</p></div></div></div>`;
@@ -254,6 +264,10 @@ function plot(data) {
     measure = $("#measure"),
     index = +measure.value;
   measure.hidden = [5, 6, 9].includes(chart);
+  $("#measureLabel").hidden = measure.hidden;
+  $$("[data-preset]").forEach((b) =>
+    b.setAttribute("aria-pressed", String(+b.dataset.preset === chart)),
+  );
   const field = ["ops_s", "p50_us", "p95_us", "p99_us", "p999_us"][index];
   const unit =
     chart === 5 || chart === 9
@@ -326,6 +340,15 @@ function plot(data) {
     );
   if (chart === 9)
     series.push(["Phase 8", data.lag, (t) => t.sample + 1, "visible_ms"]);
+  if (chart === 10) {
+    config = "Strict SET · 16 clients · 64-byte values · one command at a time";
+    for (const name of ["FluxDB", "Redis"])
+      trial(
+        name,
+        (t) => t.db === name,
+        (t) => t.db,
+      );
+  }
   const bars = [];
   series.forEach(([name, rows, key, f], j) => {
     for (const k of new Set(rows.map(key))) {
@@ -337,7 +360,10 @@ function plot(data) {
         j,
         name,
         k,
-        v: values[Math.floor(values.length / 2)],
+        v:
+          (values[Math.floor(values.length / 2)] +
+            values[Math.floor((values.length - 1) / 2)]) /
+          2,
         values,
       });
     }
@@ -347,7 +373,30 @@ function plot(data) {
     chart === 9 || chart === 5
       ? n.toFixed(3)
       : num(field === "ops_s" && chart !== 6 ? Math.round(n) : n);
-  $("#results").innerHTML = `<h2>${charts[chart]} · ${unit}</h2><p>${config}</p>
+  const takeaways = [
+    "A pipeline sends multiple commands before waiting for replies. Compare depth 1 with 32 to see the effect of batching.",
+    "Each client sends one GET at a time. More clients can increase throughput until queueing starts to dominate.",
+    "The left column is the offered load. At 90,000 ops/s, all five runs met the target. One run at 100,000 ops/s exceeded the 5 ms P99 limit.",
+    "Always waits for disk sync before acknowledging a write. Everysec can acknowledge sooner but risks recent writes during a power failure.",
+    "Compare strict, periodic and OS-managed flushing. Faster acknowledgments can come with a larger window of data loss.",
+    "WAL recovery replays writes. Snapshot recovery loads a saved image. Compare both at the same number of keys.",
+    "RSS measures the server’s resident memory, including indexes and overhead. Compare builds at the same key count.",
+    "HTTP adds a gateway and serialization. Authenticated runs also check credentials. The native client connects directly.",
+    "Solo means the primary runs alone. Follower means a read-only replica also pulls updates.",
+    "Each bar shows how long a write took to appear on the follower, including the time spent checking for it.",
+    "Redis had higher median throughput. The two P99 results were close. Both engines waited for durable writes. This test does not measure all workloads.",
+  ][chart];
+  const reading =
+    chart === 6
+      ? "MiB of physical memory · lower uses less RAM"
+      : chart === 5 || chart === 9
+        ? "Milliseconds · lower is faster"
+        : index
+          ? ["", "Half", "95%", "99%", "99.9%"][index] +
+            " of requests finish within this time · lower is faster · 1,000 µs = 1 ms"
+          : "Completed operations per second · higher is faster";
+  $("#results").innerHTML =
+    `<h2>${charts[chart]} · ${unit}</h2><p>${config}</p><div class="hint"><strong>${reading}</strong><p>${takeaways}</p></div>
  <div class="legend">${series.map(([n], i) => `<span class="s${i}">${n}</span>`).join("")}</div>
  ${bars
    .sort((a, b) =>
@@ -358,72 +407,205 @@ function plot(data) {
      return `<div class="band s${j}" tabindex="0" aria-label="${tip}, median ${fmt(v)}"><span>${num(k)}</span><div><i style="width:${(v / max) * 100}%"></i></div><b>${fmt(v)}</b><small>${tip}</small></div>`;
    })
    .join("")}
- <p class="help">${chart === 9 ? "Individual samples" : `Median per group · ${[...new Set(bars.map((x) => x.values.length))].join(" or ")} trial(s) each · ${chart === 2 ? "60 s target per trial" : chart === 5 || chart === 6 ? "one dataset per run" : "2 s target per trial"}`}. Hover or focus for range and sample count. Linear scale from zero.</p>`;
+ <p class="help">${chart === 9 ? "Individual samples" : `Median per group · ${[...new Set(bars.map((x) => x.values.length))].join(" or ")} trials per group · ${chart === 10 ? "30 s per trial" : chart === 2 ? "60 s target per trial" : chart === 5 || chart === 6 ? "one dataset per run" : "2 s target per trial"}`}. Hover or focus for range and sample count. Linear scale from zero.</p>${chart === 10 ? '<p class="help">26 Dec 2026 · FluxDB experimental sequencer, four workers vs Redis 8.12.2, one I/O thread. Five alternating pairs on Linux loopback, 10,000 possible keys, one second of warm-up. Separate from the Phase 8 archive.</p><a class="textlink" download href="/assets/strict.json">Download comparison ↓</a>' : '<p class="help">Phase 7 and Phase 8 refer to earlier and later FluxDB builds.</p>'}`;
 }
+const reference = [
+  ["PING", "Check the connection. A healthy server replies PONG."],
+  [
+    'SET city "New Delhi" EX 60',
+    "Store a string for 60 seconds. OK confirms the write. Replacing a key also replaces its deadline.",
+  ],
+  ["GET city", "Read a string. A missing or expired key returns (nil)."],
+  [
+    "EXISTS city",
+    "Check without reading the value. 1 means present, 0 means absent.",
+  ],
+  [
+    "TTL city",
+    "Read seconds remaining. −2 means missing. Native keys with no expiry return −1.",
+  ],
+  [
+    "INCR visits",
+    "Add one to an integer. A missing counter starts at 1. An existing deadline stays in place.",
+  ],
+  [
+    "DEL city",
+    "Remove one key. 1 means deleted, 0 means it was already absent.",
+  ],
+  ["HELP", "Print supported commands locally."],
+  [
+    "CLEAR",
+    "Clear the visible transcript. Stored keys and command history stay intact.",
+  ],
+];
+const guides = [
+  [
+    "Quick start",
+    "Run your first commands",
+    "Open a private browser session and try these commands in order. Choose Try to load a command, then press Enter to send it. Use synthetic data only.",
+  ],
+  [
+    "Command reference",
+    "Terminal commands",
+    "The browser exposes seven database commands and two local shortcuts. Use double quotes around values with spaces. Keys accept letters, digits, dots, underscores, colons and hyphens, up to 40 characters.",
+  ],
+  [
+    "Local installation",
+    "Build from source",
+    "Use Linux, CMake 3.16+, a C++20 compiler and Python 3.10+. From the repository root, build and test the server. This example uses an empty temporary data directory and binds to loopback.",
+    'cmake -S . -B build -DCMAKE_BUILD_TYPE=Release\ncmake --build build -j2\nctest --test-dir build --output-on-failure\nDATA_DIR="$(mktemp -d)" BIND=127.0.0.1 ./build/fluxdb',
+    "From a second shell in the same directory, run python3 flux.py PING. Expect PONG. Stop the server with Ctrl+C. Reuse the same directory to recover saved data.",
+  ],
+  [
+    "Docker playground",
+    "Run the browser demo locally",
+    "Install Docker Engine, Compose 2.24.4+, Python 3 and OpenSSL. From the repository root, start the demo and wait for the containers to become healthy.",
+    "bash scripts/playground.sh up",
+    "Compare the printed certificate fingerprint before visiting https://127.0.0.1:8443. When finished, run bash scripts/playground.sh down. The volume is preserved.",
+  ],
+  [
+    "HTTP API",
+    "Send a browser request",
+    "From the browser console on this site, use the current session cookie and the demo header. This example reads the connection status and uses one request.",
+    'const response = await fetch("/play", {\n  method: "POST",\n  headers: { "Content-Type": "application/json", "X-Flux-Demo": "1" },\n  body: JSON.stringify({ args: ["PING"] })\n})\nconsole.log(await response.json())',
+    "Expect result, rows, remaining requests and session lifetime in seconds. The separate private gateway requires bearer authorization for GET, PUT and DELETE on /v1/keys/{key}. PUT takes raw bytes and an optional ?ex=seconds. Never put private credentials in browser code.",
+  ],
+  [
+    "Configuration",
+    "Storage and workers",
+    "Workers parse pipelined commands and route each key to a shard. SHARDS sets the partition count. WORKERS controls socket workers. DATA_DIR stores the log and snapshots. Use a fresh directory for experiments.",
+    'BIND=127.0.0.1 WORKERS=4 SHARDS=16 SYNC=always DATA_DIR="$(mktemp -d)" ./build/fluxdb',
+    "SYNC=always waits for a storage sync. The default everysec flushes periodically. os leaves flushing to the operating system. SNAPSHOT_SEC sets the checkpoint interval. Pin EXPECTED_DB_ID when reopening a trusted volume.",
+  ],
+  [
+    "Benchmark method",
+    "How the tests work",
+    "The scheduled test targets eight clients, 80% reads, 10,000 keys, 64-byte values, 16 shards, four workers and periodic log sync. A fresh primary warms up for half a second. Latency includes waiting from the scheduled arrival.",
+    null,
+    "Each 60-second run must complete at least 99% of the target with zero errors and P99 at or below 5 ms. The two-second pipeline test measures commands per second in batches. The strict Redis comparison uses a separate build, workload and durability policy.",
+  ],
+  [
+    "Recovery & limits",
+    "Recover after a restart",
+    "The engine validates database identity, loads a checksummed snapshot and replays later log frames. Back up the entire stopped data directory and test restoring it on a separate host.",
+    null,
+    "A power failure may lose recent writes under periodic sync. A disconnected write can still commit. Check the result before retrying an increment. Replica reads can lag and failover is manual. Keep the native service on a trusted network.",
+  ],
+  [
+    "Troubleshooting",
+    "Fix common issues",
+    "Missing key? The demo expires keys within 120 seconds. Use TTL to check the deadline. A session allows 12 keys and 128 UTF-8 bytes per value. INCR needs a signed integer.",
+    null,
+    "Quota reached? Wait until the ten-minute session ends and reload. You have 40 requests including refreshes. If the server appears offline, use Check service in Activity. Refresh the key explorer to sync another tab. Reset clears the session keys without renewing its quota.",
+  ],
+];
 function docs() {
-  return `<div class="wrap page">${heading("Documentation", "Developer guide", "Run a private demo or explore the database directly on a trusted Linux workstation.")}
-<div class="doc">${[
-    [
-      "Quick start",
-      "Open the playground and choose Run step 1. Store username, read it, then increment a counter. Select Shards to inspect placement. Use synthetic data only.",
-      "SET username Raja\nGET username\nSET counter 0 EX 60\nINCR counter\nTTL counter",
-    ],
-    [
-      "Local installation",
-      "Use Linux, CMake 3.16+, a C++20 compiler and Python 3.10+. Run from the repository root. Use a second terminal for python3 flux.py PING.",
-      'cmake -S . -B build -DCMAKE_BUILD_TYPE=Release\ncmake --build build -j2\nctest --test-dir build --output-on-failure\nDATA_DIR="$(mktemp -d)" ./build/fluxdb',
-    ],
-    [
-      "Docker playground",
-      "Docker Engine, Compose 2.24.4+ and OpenSSL are required. The local helper creates isolated credentials and a self-signed certificate. Open https://127.0.0.1:8443 after checking its fingerprint.",
-      "bash scripts/playground.sh up\nbash scripts/playground.sh down",
-    ],
-    [
-      "Command reference",
-      help +
-        " The demo adds a 120-second expiry by default. INCR preserves the existing deadline. TTL returns seconds, −2 for missing keys and −1 for persistent native keys. Native INFO, SAVE and SYNC stay private.",
-    ],
-    [
-      "API reference",
-      "POST /play takes a same-origin session cookie, X-Flux-Demo header set to 1 and a JSON args array. Responses include result, rows, remaining requests and lifetime in seconds. REFRESH reads indexed keys. RESET retires the namespace. The separate private gateway uses bearer authorization for GET, PUT and DELETE on /v1/keys/{key}. PUT accepts ?ex=seconds.",
-      '{"args":["SET","city","Jaipur","EX","60"]}',
-    ],
-    [
-      "Architecture & configuration",
-      "Workers parse pipelined requests and route keys to locked shards. SHARDS selects the partition count. DATA_DIR holds the log and snapshots. SYNC selects always, everysec or os. SNAPSHOT_SEC controls the checkpoint interval. Pin EXPECTED_DB_ID when reusing a trusted volume.",
-    ],
-    [
-      "Performance methodology",
-      "For the scheduled comparison, warm a fresh primary for 0.5 s. Use 16 shards, four workers, everysec, 10,000 keys, 64-byte values and eight clients. Include queueing from scheduled arrival. Require 99% of target throughput, zero errors and P99 ≤ 5 ms in each 60-second run. Short pipelines measure a different workload.",
-    ],
-    [
-      "Reliability & limitations",
-      "Check identity and checksums on recovery. Back up complete stopped directories and rehearse restores. Everysec can lose recent writes on power failure. Replication is asynchronous. Native clients require a trusted network.",
-    ],
-    [
-      "Troubleshooting",
-      "Check service from Activity after a disconnect. Refresh synchronizes tabs that share a cookie. A page load, a refresh or a submitted request consumes quota. After 40 requests wait until the 10-minute session expires, then reload. Keys expire within 120 seconds. Use at most 12 keys with 128 UTF-8 bytes per value.",
-    ],
-  ]
-    .map(
-      ([title, text, code], i) =>
-        `<section><span class="label">0${i + 1}</span><div><h2>${title}</h2><p>${esc(text)}</p>${code ? `<pre>${esc(code)}</pre>` : ""}</div></section>`,
-    )
-    .join("")}</div></div>`;
+  return `<div class="wrap page manual"><aside><div class="eyebrow">Documentation</div><input id="findDoc" type="search" aria-label="Search documentation" placeholder="Search docs…"><div id="topics"></div></aside><article id="article"></article></div>`;
+}
+function bindDocs() {
+  const input = $("#findDoc"),
+    list = $("#topics"),
+    article = $("#article");
+  const requested = Number(
+    new URLSearchParams(location.hash.split("?")[1]).get("topic"),
+  );
+  let current =
+    Number.isInteger(requested) && guides[requested] ? requested : 0;
+  function filter() {
+    const q = input.value.trim().toLowerCase();
+    list.innerHTML =
+      guides
+        .map((g, i) =>
+          (g.join(" ") + (i === 1 ? reference.flat().join(" ") : ""))
+            .toLowerCase()
+            .includes(q)
+            ? `<button data-topic="${i}" ${i === current ? 'aria-current="page"' : ""}>${g[0]}</button>`
+            : "",
+        )
+        .join("") || '<p role="status">No matches. Try TTL or Docker.</p>';
+  }
+  function show() {
+    const [label, title, desc, code, more] = guides[current];
+    const commands =
+      current === 0
+        ? [
+            [
+              "SET visits 0 EX 60",
+              "Store a counter for 60 seconds. Expect OK.",
+            ],
+            ["INCR visits", "Increase it by one. Expect 1."],
+            ["GET visits", 'Read the result. Expect "1".'],
+            ["TTL visits", "Check how many seconds remain."],
+          ]
+        : current === 1
+          ? reference
+          : [];
+    article.innerHTML = `<div class="label">Docs &nbsp; / &nbsp; ${label}</div><h1>${title}</h1><p class="intro">${desc}</p>
+  ${commands.map(([c, explain]) => `<section class="recipe"><div class="between"><code>${esc(c)}</code><button data-try="${esc(c)}" aria-label="Try ${esc(c)} in terminal">Try →</button></div><p>${esc(explain)}</p></section>`).join("")}
+  ${code ? `<div class="snippet"><div class="between"><span class="label">${current === 4 ? "JavaScript" : "Shell"}</span><button class="bare" id="copySnippet">Copy</button></div><pre>${esc(code)}</pre></div>` : ""}
+  ${more ? `<p>${more}</p>` : ""}
+  ${current < 2 ? '<div class="hint"><strong>Keyboard shortcuts</strong><p>↑ ↓ browse history · Tab completes a command or key · Ctrl+U clears input · Ctrl+L clears output · Esc exits expanded view.</p></div>' : ""}
+  <div class="between pad"><a class="textlink" href="${current === 6 ? "#benchmarks" : "#play"}">${current === 6 ? "Explore benchmarks" : "Open terminal"} ↗</a><button data-topic="${(current + 1) % guides.length}">${guides[(current + 1) % guides.length][0]} →</button></div>`;
+    filter();
+    const active = list.querySelector("[aria-current]");
+    if (active && list.scrollWidth > list.clientWidth)
+      list.scrollLeft = active.offsetLeft - list.offsetLeft - 6;
+  }
+  input.oninput = filter;
+  $(".manual").onclick = async (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    if (b.dataset.topic != null) {
+      input.value = "";
+      location.hash = "docs?topic=" + b.dataset.topic;
+      filter();
+    }
+    if (b.dataset.try) {
+      queuedExample = b.dataset.try;
+      location.hash = "play";
+    }
+    if (b.id === "copySnippet")
+      try {
+        await navigator.clipboard.writeText($(".snippet pre").textContent);
+        notify("Copied to clipboard.");
+      } catch {
+        notify("Select the code to copy it.");
+      }
+  };
+  show();
 }
 async function bindLabs() {
+  if (route === "docs") bindDocs();
   if (route === "architecture") lab();
   if (route !== "benchmarks") return;
   const target = $("#results");
   try {
     const data = await (await fetch("/assets/bench.json")).json();
     if (!target.isConnected) return;
+    const redraw = async () => {
+      if ($("#chart").value !== "10") return plot(data);
+      target.textContent = "Loading comparison…";
+      try {
+        const comparison = await (await fetch("/assets/strict.json")).json();
+        if (target.isConnected && $("#chart").value === "10") plot(comparison);
+      } catch {
+        if (target.isConnected && $("#chart").value === "10")
+          target.textContent = "Comparison unavailable. Reload to retry.";
+      }
+    };
+    $$("[data-preset]").forEach(
+      (b) =>
+        (b.onclick = () => {
+          $("#chart").value = b.dataset.preset;
+          $("#chart").onchange();
+        }),
+    );
     $("#chart").onchange = () => {
       $("#measure").value = $("#chart").value === "2" ? "3" : "0";
-      plot(data);
+      redraw();
     };
-    $("#measure").onchange = () => plot(data);
-    plot(data);
+    $("#measure").onchange = redraw;
+    redraw();
   } catch {
     target.textContent = "Benchmark data unavailable. Reload to retry.";
   }

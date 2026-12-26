@@ -81,44 +81,74 @@ function heading(label, title, desc) {
 function metric(n, u, t) {
   return `<div class="metric"><b>${n}<span>${u}</span></b><p>${t}</p></div>`;
 }
+function pixelLogo() {
+  const letters = [
+    [31, 16, 16, 30, 16, 16, 16],
+    [24, 8, 8, 8, 8, 8, 14],
+    [0, 0, 17, 17, 17, 19, 13],
+    [0, 0, 17, 10, 4, 10, 17],
+    [30, 17, 17, 17, 17, 17, 30],
+    [30, 17, 17, 30, 17, 17, 30],
+  ];
+  let pixels = "";
+  letters.forEach((rows, i) =>
+    rows.forEach((row, y) => {
+      for (let x = 0; x < 5; x++)
+        if (row & (16 >> x))
+          pixels +=
+            '<rect x="' +
+            (i * 36 + x * 6) +
+            '" y="' +
+            y * 6 +
+            '" width="5.2" height="5.2" rx=".6"/>';
+    }),
+  );
+  return (
+    '<svg class="pixel" aria-hidden="true" viewBox="0 0 210 42">' +
+    pixels +
+    "</svg>"
+  );
+}
 function terminal(preview = false) {
-  return `<div class="terminal ${preview ? "preview" : ""}"><div class="bar"><div class="inline"><span class="mint mono">&gt;_</span> FluxDB CLI</div><div class="inline">${status()}<button class="bare" data-act="clear" aria-label="Clear terminal">Clear</button></div></div>
+  return `<div class="terminal ${preview ? "preview" : ""}"><div class="bar"><div class="inline"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>fluxdb-cli</div><div class="inline">${status()}<button class="bare" data-act="clear" aria-label="Clear terminal" title="Clear terminal (Ctrl + L)">Clear</button><button type="button" class="bare expand" data-act="expand" aria-label="Expand terminal" aria-pressed="false" title="Expand terminal"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 7V2h5M13 2h5v5M18 13v5h-5M7 18H2v-5"/></svg></button></div></div>
 <div class="termout" role="log" aria-label="Command results" tabindex="0"></div>
-<form class="inputline" id="command"><span class="mint mono">❯</span><input id="line" aria-label="Database command" placeholder="Enter a command" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="primary">Run ↵</button></form>
+<form class="inputline" id="command"><span class="mint mono">fluxdb ❯</span><input id="line" aria-label="Database command" placeholder="Enter a command" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="primary">Run ↵</button></form>
 <div class="examples">${["PING", "SET username Raja", "GET username", "HELP"].map((c) => `<button data-example="${c}">${c}</button>`).join("")}</div></div>`;
 }
 function home() {
-  return `<div class="wrap"><section class="hero"><div><div class="eyebrow">C++20 &nbsp; / &nbsp; Key-value database</div>
-<h1>In-memory storage.<br><span class="mint">Built in C++.</span></h1>
-<p>FluxDB is a persistent key-value database with sharded storage, a write-ahead log, and asynchronous replication.</p>
-<div class="actions"><a href="#play" class="btn primary"><span class="mono">&gt;_</span> Open playground</a><a href="#architecture" class="btn">View architecture <span>→</span></a></div></div>
-<img class="art" src="/assets/stack.svg" width="600" alt="Exploded drawing of the input, memory and write-ahead log layers"></section>
-<section class="stats"><div class="between"><span class="label">Local benchmarks · Phase 8</span><a href="#benchmarks">Explore results ↗</a></div><div class="numbers">${metric("793,895", "cmd/s", "Short pipeline · depth 32") + metric("90,000", "ops/s", "Five 60-second trials") + metric("157", "µs", "Median trial p99 at 90k/s") + metric("1M", "keys", "Verified after restore")}</div></section>
-<section class="section split"><div><div class="eyebrow">Live playground</div><h2>Run a real command.</h2><p>Start with PING or store a value. Each key belongs to your session and expires within two minutes.</p><a href="#play" class="textlink">Open the full workspace →</a></div>${terminal(true)}</section>
-<section class="section split"><div><div class="eyebrow">Under the hood</div><h2>From socket to disk.</h2><p>Follow a request through the server or replay recovery in a safe simulation.</p><a href="#docs" class="btn pad">Documentation ↗</a> <a class="btn pad" href="/agents/">Agent memory lab ↗</a></div>
+  return `<div class="halo"><div class="wrap"><section class="hero"><div><div class="kicker"><span>v0.8.0</span> C++20 <i></i> Linux</div>
+<h1>Fast in memory.<br><span class="mint">Backed by disk.</span></h1>
+<p>FluxDB is a key-value database with sharded storage, a write-ahead log and asynchronous replication. Try it right in your browser.</p>
+<div class="actions"><a href="#play" class="btn primary"><span class="mono">&gt;_</span> Open terminal</a><a href="#docs" class="btn">Read the docs <span>→</span></a></div></div>
+${terminal(true)}</section></div></div>
+<div class="wrap"><section class="stats"><div class="between"><span class="label">Local benchmarks</span><a href="#benchmarks">Explore results →</a></div><div class="numbers">${metric("793,895", "cmd/s", "Pipelined throughput · 32 per batch") + metric("90,000", "ops/s", "Target met in five 60-second runs") + metric("157", "µs", "P99 latency at 90k ops/s") + metric("1M", "keys", "Verified after recovery")}</div></section>
+<section class="section split"><div><div class="eyebrow">Architecture</div><h2>From socket to disk.</h2><p>Trace a write through the engine, step through a restart or see what happens when a replica falls behind.</p><a class="btn pad" href="#architecture">Explore the engine →</a></div><img src="/assets/stack.svg" width="540" alt="Network, in-memory storage and write-ahead log layers"></section>
+<section class="section split"><div><div class="eyebrow">Developer resources</div><h2>Start with a counter.</h2><p>Run the guided terminal tutorial, then inspect your keys and watch them expire.</p><a class="textlink" href="#play">Try the tutorial →</a></div>
 <div class="features">${[
     [
-      "One listener, multiple workers",
-      "Nonblocking epoll workers preserve pipelined reply order.",
+      "Inspect storage shards",
+      "See how your keys are distributed across 16 shards.",
+      "#shards",
     ],
     [
-      "16 storage shards",
-      "Each shard owns its hash table, expiration index, LRU list and lock.",
+      "Resume an agent task",
+      "Save and read a temporary checkpoint in the Memory Lab.",
+      "/agents/",
     ],
     [
-      "Durability and replication",
-      "Checksummed log frames protect recovery. A read-only follower pulls changes asynchronously.",
+      "Understand the limits",
+      "Review durability, isolation and recovery before using real data.",
+      "#docs",
     ],
   ]
     .map(
-      ([a, b], i) =>
-        `<div><code>0${i + 1}</code><div><h3>${a}</h3><p>${b}</p></div></div>`,
+      ([a, b, url], i) =>
+        `<div><code>0${i + 1}</code><div><h3><a href="${url}">${a} ↗</a></h3><p>${b}</p></div></div>`,
     )
-    .join("")}</div></section>
-<section class="section"><h2>Project boundaries</h2><p>Built by Raja Rathour as a systems engineering project. The native protocol assumes a trusted network. Replica reads may lag, checkpoints can pause requests, and failover is manual. Historical local tests included 10,000 idle connections. Phase 8 recorded 156 passed checks, 95% C++ line coverage and 328.9 million successful operations across 324 benchmark trials.</p></section></div>`;
+    .join("")}</div></section></div>`;
 }
 function workspace(tab) {
-  return `<div class="wrap page"><div class="between"><div class="eyebrow">Live session</div>${status()}</div><div class="between"><h1>Playground</h1><button data-act="reset">Reset session</button></div>
+  return `<div class="wrap page"><div class="between"><div class="eyebrow">Live session</div>${status()}</div><div class="between"><h1>Terminal workspace</h1><button data-act="reset">Reset session</button></div>
 <div class="tokens mono muted"><span data-time></span> · <span data-quota></span> · <span data-keys></span></div>
 <div class="tabs">${[
     ["play", "Terminal"],
@@ -167,7 +197,7 @@ function updateLog() {
             `<div class="log"><button class="copy" data-copy="${i}" aria-label="Copy command and output">Copy</button><span class="prompt">❯</span><span class="cmd">${esc(c.split(" ")[0])}</span>${esc(c.slice(c.split(" ")[0].length))}<br><span class="${error ? "bad" : ""}">${esc(result)}</span><small>${ms == null ? "local" : ms.toFixed(1) + " ms"}</small></div>`,
         )
         .join("")
-    : '<div class="muted">Ready for your first command.<br>Run <code>HELP</code> to see the available syntax.</div>';
+    : `<div class="welcome">${pixelLogo()}<div>FluxDB shell <span>v0.8.0</span></div><div class="muted">Type <code>HELP</code> for commands or try <code>PING</code>.</div><div class="limits">Session keys expire within 120s. Use test data.</div></div>`;
   box.scrollTop = box.scrollHeight;
 }
 function table() {
@@ -423,9 +453,36 @@ $("#editor form").onsubmit = async (e) => {
 };
 $("#editor input[name=value]").oninput = (e) => e.target.setCustomValidity("");
 $("#editor input[name=key]").pattern = "[A-Za-z0-9_.:\\-]{1,40}";
+let queuedExample = "";
+function toggleTerminal() {
+  const box = $(".terminal");
+  if (!box) return;
+  const open = box.classList.toggle("expanded");
+  const b = box.querySelector(".expand");
+  b.setAttribute("aria-pressed", String(open));
+  b.title = open ? "Restore terminal (Esc)" : "Expand terminal";
+  b.setAttribute("aria-label", b.title);
+  for (const el of $$("header, footer, main *")) {
+    if (el.contains(box) || box.contains(el)) continue;
+    if (el.parentElement.contains(box)) el.inert = open;
+  }
+  $("#line").focus();
+  $(".termout").scrollTop = $(".termout").scrollHeight;
+}
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && $(".terminal.expanded")) toggleTerminal();
+});
 function bindWork() {
   if ($("#command")) {
-    $("#line").value = route === "home" ? "PING" : "";
+    $("#line").value = queuedExample || (route === "home" ? "PING" : "");
+    if (queuedExample) {
+      queuedExample = "";
+      $("#line").focus();
+    }
+    $(".termout").onclick = (e) => {
+      if (!e.target.closest("button") && !window.getSelection().toString())
+        $("#line").focus();
+    };
     $("#command").onsubmit = (e) => {
       e.preventDefault();
       const line = $("#line");
@@ -437,6 +494,17 @@ function bindWork() {
     };
     $("#line").onkeydown = (e) => {
       const f = e.target;
+      if (e.ctrlKey && e.key.toLowerCase() === "l") {
+        e.preventDefault();
+        logs = [];
+        updateLog();
+        return;
+      }
+      if (e.ctrlKey && e.key.toLowerCase() === "u") {
+        e.preventDefault();
+        f.value = "";
+        return;
+      }
       if (e.key === "ArrowUp" || e.key === "ArrowDown") {
         e.preventDefault();
         if (idx === historyList.length) draft = f.value;
@@ -509,6 +577,9 @@ document.addEventListener("click", async (e) => {
     table();
   }
   switch (d.act) {
+    case "expand":
+      toggleTerminal();
+      break;
     case "next":
       await run(guide[step]);
       break;
@@ -545,7 +616,8 @@ document.addEventListener("click", async (e) => {
   }
 });
 function render() {
-  route = location.hash.slice(1) || "home";
+  if ($(".terminal.expanded")) toggleTerminal();
+  route = location.hash.slice(1).split("?")[0] || "home";
   if (
     ![
       "play",
@@ -614,3 +686,7 @@ window.addEventListener("hashchange", () => {
   )
     run("REFRESH", true);
 });
+$("#toTop").onclick = () => {
+  window.scrollTo({ top: 0 });
+  $(".nav .brand").focus({ preventScroll: true });
+};

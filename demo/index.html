@@ -18,11 +18,27 @@
           ><img alt="" width="32" height="32" src="/assets/logo.svg" />FluxDB</a
         >
         <nav id="nav" aria-label="Main">
-          <a href="#home">Overview</a><a href="#play">Playground</a
+          <a href="#home">Overview</a><a href="#play">Terminal</a
           ><a href="#architecture">Architecture</a
-          ><a href="#benchmarks">Benchmarks</a><a href="#docs">Docs</a>
+          ><a href="#benchmarks">Benchmarks</a><a href="#docs">Docs</a
+          ><a href="/agents/">Memory Lab ↗</a>
         </nav>
-        <a class="btn small" href="#play">Open playground <span>↗</span></a
+        <a
+          class="btn small"
+          href="https://github.com/Raja-89/FluxDB"
+          target="_blank"
+          rel="noopener noreferrer"
+          ><svg
+            width="17"
+            height="17"
+            viewBox="0 0 24 24"
+            fill="currentColor"
+            aria-hidden="true"
+          >
+            <path
+              d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.2c-3.4.7-4.1-1.4-4.1-1.4-.5-1.4-1.3-1.8-1.3-1.8-1.1-.8.1-.8.1-.8 1.2.1 1.8 1.3 1.8 1.3 1.1 1.9 2.9 1.4 3.6 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.4-5.5-6A4.7 4.7 0 0 1 5.6 8.5a4.5 4.5 0 0 1 .1-3.2s1-.3 3.4 1.2a11.8 11.8 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.5 1.2.2 2.5.1 3.2a4.7 4.7 0 0 1 1.2 3.3c0 4.6-2.8 5.7-5.5 6 .4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .5"
+            /></svg
+          >GitHub</a
         ><button
           class="menu"
           aria-expanded="false"
@@ -36,10 +52,265 @@
     <main id="main" tabindex="-1"></main>
     <footer>
       <div class="wrap">
-        <a class="brand" href="#home"
-          ><img src="/assets/logo.svg" width="24" alt="" />FluxDB</a
-        ><span>Built by Raja Rathour · C++20 / Linux</span
-        ><a href="#docs">Documentation ↗</a>
+        <div class="foot-links">
+          <div class="foot-intro">
+            <a class="brand" href="#home"
+              ><img
+                src="/assets/logo.svg"
+                width="28"
+                height="28"
+                alt=""
+              />FluxDB</a
+            >
+            <p>In-memory key-value storage with a persistent log.</p>
+          </div>
+          <div class="foot-group">
+            <h2>Explore</h2>
+            <a href="#play">Terminal</a><a href="#keys">Key explorer</a
+            ><a href="/agents/">Memory Lab ↗</a>
+          </div>
+          <div class="foot-group">
+            <h2>Developers</h2>
+            <a href="#docs">Quick start</a><a href="#docs?topic=1">Commands</a
+            ><a href="#docs?topic=4">HTTP API</a>
+          </div>
+          <div class="foot-group">
+            <h2>Engine</h2>
+            <a href="#architecture">Architecture</a
+            ><a href="#benchmarks">Benchmarks</a
+            ><a href="#docs?topic=7">Recovery &amp; limits</a>
+          </div>
+        </div>
+        <div class="foot-art" aria-hidden="true">
+          <svg viewBox="0 0 1200 244" fill="none" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="tide">
+                <stop stop-color="#60edbf" />
+                <stop offset=".49" stop-color="#69cbff" />
+                <stop offset="1" stop-color="#b3a6ff" />
+              </linearGradient>
+              <path
+                id="ripple"
+                d="M-40 110C300 -80 730 340 1240 46"
+                stroke="url(#tide)"
+                stroke-dasharray="1 6"
+                stroke-linecap="round"
+                stroke-width="1.35"
+              />
+            </defs>
+            <use
+              href="#ripple"
+              transform="translate(0 -60) skewY(5.0)"
+              opacity="0.14"
+            />
+            <use
+              href="#ripple"
+              transform="translate(0 -57) skewY(4.75)"
+              opacity="0.17"
+            />
+            <use
+              href="#ripple"
+              transform="translate(0 -54) skewY(4.5)"
+              opacity="0.19"
+            />
+            <use
+              href="#ripple"
+              transform="translate(0 -51) skewY(4.25)"
+              opacity="0.22"
+            />
+            <use
+              href="#ripple"
+              transform="translate(0 -48) skewY(4.0)"
+              opacity="0.25"
+            />
+            <use
+              href="#ripple"
+              transform="translate(0 -45) skewY(3.75)"
+              opacity="0.28"
+            />
+            <use
+              href="#ripple"
+              transform="translate(0 -42) skewY(3.5)"
+              opacity="0.30"
+            />
+            <use
+              href="#ripple"
+              transform="translate(0 -39) skewY(3.25)"
+              opacity="0.33"
+            />
+            <use
+              href="#ripple"
+              transform="translate(0 -36) skewY(3.0)"
+              opacity="0.36"
+            />
+            <use
+              href="#ripple"
+              transform="translate(0 -33) skewY(2.75)"
+              opacity="0.38"
+            />
+            <use
+              href="#ripple"
+              transform="translate(0 -30) skewY(2.5)"
+              opacity="0.41"
+            />
+            <use
+              href="#ripple"
+              transform="translate(0 -27) skewY(2.25)"
+              opacity="0.44"
+            />
+            <use
+              href="#ripple"
+              transform="translate(0 -24) skewY(2.0)"
+              opacity="0.46"
+            />
+            <use
+              href="#ripple"
+              transform="translate(0 -21) skewY(1.75)"
+              opacity="0.49"
+            />
+            <use
+              href="#ripple"
+              transform="translate(0 -18) skewY(1.5)"
+              opacity="0.52"
+            />
+            <use
+              href="#ripple"
+              transform="translate(0 -15) skewY(1.25)"
+              opacity="0.55"
+            />
+            <use
+              href="#ripple"
+              transform="translate(0 -12) skewY(1.0)"
+              opacity="0.57"
+            />
+            <use
+              href="#ripple"
+              transform="translate(0 -9) skewY(0.75)"
+              opacity="0.60"
+            />
+            <use
+              href="#ripple"
+              transform="translate(0 -6) skewY(0.5)"
+              opacity="0.63"
+            />
+            <use
+              href="#ripple"
+              transform="translate(0 -3) skewY(0.25)"
+              opacity="0.65"
+            />
+            <use
+              href="#ripple"
+              transform="translate(0 0) skewY(0.0)"
+              opacity="0.68"
+            />
+            <use
+              href="#ripple"
+              transform="translate(0 3) skewY(-0.25)"
+              opacity="0.65"
+            />
+            <use
+              href="#ripple"
+              transform="translate(0 6) skewY(-0.5)"
+              opacity="0.63"
+            />
+            <use
+              href="#ripple"
+              transform="translate(0 9) skewY(-0.75)"
+              opacity="0.60"
+            />
+            <use
+              href="#ripple"
+              transform="translate(0 12) skewY(-1.0)"
+              opacity="0.57"
+            />
+            <use
+              href="#ripple"
+              transform="translate(0 15) skewY(-1.25)"
+              opacity="0.55"
+            />
+            <use
+              href="#ripple"
+              transform="translate(0 18) skewY(-1.5)"
+              opacity="0.52"
+            />
+            <use
+              href="#ripple"
+              transform="translate(0 21) skewY(-1.75)"
+              opacity="0.49"
+            />
+            <use
+              href="#ripple"
+              transform="translate(0 24) skewY(-2.0)"
+              opacity="0.46"
+            />
+            <use
+              href="#ripple"
+              transform="translate(0 27) skewY(-2.25)"
+              opacity="0.44"
+            />
+            <use
+              href="#ripple"
+              transform="translate(0 30) skewY(-2.5)"
+              opacity="0.41"
+            />
+            <use
+              href="#ripple"
+              transform="translate(0 33) skewY(-2.75)"
+              opacity="0.38"
+            />
+            <use
+              href="#ripple"
+              transform="translate(0 36) skewY(-3.0)"
+              opacity="0.36"
+            />
+            <use
+              href="#ripple"
+              transform="translate(0 39) skewY(-3.25)"
+              opacity="0.33"
+            />
+            <use
+              href="#ripple"
+              transform="translate(0 42) skewY(-3.5)"
+              opacity="0.30"
+            />
+            <use
+              href="#ripple"
+              transform="translate(0 45) skewY(-3.75)"
+              opacity="0.28"
+            />
+            <use
+              href="#ripple"
+              transform="translate(0 48) skewY(-4.0)"
+              opacity="0.25"
+            />
+            <use
+              href="#ripple"
+              transform="translate(0 51) skewY(-4.25)"
+              opacity="0.22"
+            />
+            <use
+              href="#ripple"
+              transform="translate(0 54) skewY(-4.5)"
+              opacity="0.19"
+            />
+            <use
+              href="#ripple"
+              transform="translate(0 57) skewY(-4.75)"
+              opacity="0.17"
+            />
+            <use
+              href="#ripple"
+              transform="translate(0 60) skewY(-5.0)"
+              opacity="0.14"
+            />
+          </svg>
+          <span>FluxDB</span>
+        </div>
+        <div class="foot-base">
+          <small>© 2026 FluxDB</small
+          ><span>v0.8.0 &nbsp; / &nbsp; C++20 &nbsp; / &nbsp; Linux</span
+          ><button class="bare" id="toTop">Back to top ↑</button>
+        </div>
       </div>
     </footer>
     <dialog id="editor">

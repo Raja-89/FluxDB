@@ -42,7 +42,9 @@ assert.match(base, /^https:\/\/127\.0\.0\.1:\d+$/);
       const count = await links.count();
       for (let i = 0; i < count; i++) {
         await visit();
-        const target = (await links.nth(i).getAttribute("href")).slice(1);
+        const target = (await links.nth(i).getAttribute("href"))
+          .slice(1)
+          .split("?")[0];
         await links.nth(i).click();
         await p.waitForFunction(
           (h) => route === h && document.querySelector("main h1"),
@@ -64,6 +66,35 @@ assert.match(base, /^https:\/\/127\.0\.0\.1:\d+$/);
     await p.click('[data-act="add"]');
     await p.keyboard.press("Escape");
     assert(!(await p.isVisible("#editor")));
+    await p.click('nav a[href="#docs"]');
+    await p.fill("#findDoc", "INCR");
+    await p.click('[data-topic="1"]');
+    await p.click('[data-try="INCR visits"]');
+    assert.equal(await p.inputValue("#line"), "INCR visits");
+    assert.equal(await p.locator(".log").count(), 1);
+    await p.click('[data-act="expand"]');
+    await p.waitForSelector(".terminal.expanded");
+    await p.press("#line", "Control+u");
+    assert.equal(await p.inputValue("#line"), "");
+    await p.press("#line", "Control+l");
+    assert.equal(await p.locator(".log").count(), 0);
+    await p.keyboard.press("Escape");
+    assert.equal(await p.locator(".terminal.expanded").count(), 0);
+    await p.click('nav a[href="#benchmarks"]');
+    await p.waitForSelector(".band");
+    await p.click('[data-preset="10"]');
+    await p.waitForSelector(".band");
+    assert.match(await p.innerText("#results"), /10,472/);
+    assert.match(await p.innerText("#results"), /14,371/);
+    await p.selectOption("#measure", "3");
+    await p.waitForSelector(".band");
+    assert.match(await p.innerText("#results"), /2,128.23/);
+    await p.click('a[href="#docs?topic=6"]');
+    await p.waitForSelector('[data-topic="6"][aria-current]');
+    assert.match(await p.innerText("main h1"), /How the tests work/);
+    console.log(
+      "PASS runnable docs, shortcuts, expand, comparison and methodology",
+    );
     assert.deepEqual(errors, []);
     console.log("PASS keyboard skip link and dialog close with reduced motion");
   } finally {
